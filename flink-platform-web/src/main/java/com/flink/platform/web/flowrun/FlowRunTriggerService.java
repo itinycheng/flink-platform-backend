@@ -67,6 +67,7 @@ public class FlowRunTriggerService {
         jobFlowRun.setFlow(jobFlow.getFlow());
         jobFlowRun.setUserId(userId != null ? userId : jobFlow.getUserId());
         jobFlowRun.setWorkspaceId(jobFlow.getWorkspaceId());
+        jobFlowRun.setFolderId(jobFlow.getFolderId());
         jobFlowRun.setHost(Constant.HOST_IP);
         jobFlowRun.setType(jobFlow.getType());
         jobFlowRun.setCronExpr(jobFlow.getCronExpr());

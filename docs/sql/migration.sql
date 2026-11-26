@@ -184,3 +184,33 @@ WHERE create_time IS NULL;
 
 ALTER TABLE platform.t_job_flow_run
     MODIFY COLUMN create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+-- 2026-11-25
+CREATE TABLE platform.`t_job_folder` (
+  `id` bigint(11) unsigned NOT NULL AUTO_INCREMENT COMMENT 'folder id',
+  `workspace_id` bigint(11) NOT NULL COMMENT 'workspace id',
+  `parent_id` bigint(11) unsigned NOT NULL COMMENT 'parent folder id; 0 for root',
+  `name` varchar(64) NOT NULL COMMENT 'folder name',
+  `description` varchar(255) DEFAULT NULL COMMENT 'folder description',
+  `status` varchar(32) NOT NULL COMMENT 'ENABLE or DELETED',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'create time',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'update time',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_job_folder_workspace_parent_name` (`workspace_id`, `parent_id`, `name`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='job flow folder';
+
+-- 2026-11-26: additive columns; enforce definition placement after tag migration and client cutover.
+ALTER TABLE platform.t_job_flow
+    ADD COLUMN folder_id bigint(11) DEFAULT NULL COMMENT 'current folder id' AFTER workspace_id,
+    ADD INDEX idx_job_flow_workspace_folder (workspace_id, folder_id);
+ALTER TABLE platform.t_job_flow_run
+    ADD COLUMN folder_id bigint(11) DEFAULT NULL COMMENT 'folder at run creation' AFTER workspace_id;
+ALTER TABLE platform.t_job_flow_run
+    ADD INDEX idx_job_flow_run_workspace_folder (workspace_id, folder_id);
+
+-- Phase 2 only: run after every definition and historical run has a validated folder_id.
+-- Historical runs need an explicit migration assignment; a null row makes either ALTER fail.
+ALTER TABLE platform.t_job_flow
+    MODIFY COLUMN folder_id bigint(11) NOT NULL COMMENT 'current folder id';
+ALTER TABLE platform.t_job_flow_run
+    MODIFY COLUMN folder_id bigint(11) NOT NULL;

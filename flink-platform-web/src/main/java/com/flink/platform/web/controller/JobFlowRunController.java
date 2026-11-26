@@ -77,6 +77,8 @@ public class JobFlowRunController {
         request.setFlow(null);
         request.setFlowId(null);
         request.setUserId(null);
+        request.setWorkspaceId(null);
+        request.setFolderId(null);
         request.setCronExpr(null);
         jobFlowRunService.updateById(request.getJobFlowRun());
         return success(request.getId());
@@ -88,6 +90,7 @@ public class JobFlowRunController {
             @RequestParam(name = "page", required = false, defaultValue = "1") Integer page,
             @RequestParam(name = "size", required = false, defaultValue = "20") Integer size,
             @RequestParam(name = "id", required = false) Long id,
+            @RequestParam(name = "folderId", required = false) Long folderId,
             @RequestParam(name = "name", required = false) String name,
             @RequestParam(name = "status", required = false) ExecutionStatus status,
             @RequestParam(name = "tag", required = false) String tagCode,
@@ -100,6 +103,7 @@ public class JobFlowRunController {
                 .lambda()
                 .select(JobFlowRun.class, field -> !"flow".equals(field.getProperty()))
                 .eq(nonNull(id), JobFlowRun::getId, id)
+                .eq(nonNull(folderId), JobFlowRun::getFolderId, folderId)
                 .eq(nonNull(status), JobFlowRun::getStatus, status)
                 .likeRight(isNotEmpty(name), JobFlowRun::getName, name)
                 .like(isNotEmpty(tagCode), JobFlowRun::getTags, tagCode)

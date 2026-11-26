@@ -26,7 +26,7 @@ public class ApiExceptionHandler {
 
         log.warn("API request failed", e);
         if (e instanceof DefinitionException exception) {
-            return failure(exception.getStatus());
+            return failure(exception.getStatus(), exception.getMessage());
         }
 
         return failure(SERVICE_ERROR);

@@ -285,6 +285,7 @@ CREATE TABLE `t_job_flow` (
   `description` varchar(255) DEFAULT NULL COMMENT 'flow desc',
   `user_id` int(11) NOT NULL COMMENT 'user id',
   `workspace_id` bigint(11) NOT NULL COMMENT 'workspace id',
+  `folder_id` bigint(11) NOT NULL COMMENT 'current folder id',
   `type` varchar(64) NOT NULL COMMENT 'flow type',
   `cron_expr` varchar(64) DEFAULT NULL COMMENT 'crontab expression',
   `flow` TEXT DEFAULT NULL COMMENT 'flow definition',
@@ -299,8 +300,26 @@ CREATE TABLE `t_job_flow` (
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT 'create time',
   `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'update time',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `code_idx` (`code`) USING BTREE
+  UNIQUE KEY `code_idx` (`code`) USING BTREE,
+  KEY `idx_job_flow_workspace_folder` (`workspace_id`,`folder_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='job flow info';
+
+-- ----------------------------
+-- Table structure for t_job_folder
+-- ----------------------------
+DROP TABLE IF EXISTS `t_job_folder`;
+CREATE TABLE `t_job_folder` (
+  `id` bigint(11) unsigned NOT NULL AUTO_INCREMENT COMMENT 'folder id',
+  `workspace_id` bigint(11) NOT NULL COMMENT 'workspace id',
+  `parent_id` bigint(11) NOT NULL COMMENT 'parent folder id; 0 for root',
+  `name` varchar(64) NOT NULL COMMENT 'folder name',
+  `description` varchar(255) DEFAULT NULL COMMENT 'folder description',
+  `status` varchar(32) NOT NULL COMMENT 'ENABLE or DELETED',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'create time',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'update time',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_job_folder_workspace_parent_name` (`workspace_id`, `parent_id`, `name`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='job flow folder';
 
 -- ----------------------------
 -- Table structure for t_job_param
@@ -330,6 +349,7 @@ CREATE TABLE `t_job_flow_run` (
   `name` varchar(255) NOT NULL,
   `user_id` bigint(11) NOT NULL,
   `workspace_id` bigint(11) NOT NULL,
+  `folder_id` bigint(11) NOT NULL COMMENT 'folder id; legacy runs use migration assignment',
   `flow_id` int(11) NOT NULL,
   `type` varchar(64) NOT NULL,
   `cron_expr` varchar(64) DEFAULT NULL,
@@ -354,7 +374,8 @@ CREATE TABLE `t_job_flow_run` (
   KEY `t_job_flow_run_end_time_idx` (`end_time`) USING BTREE,
   KEY `t_job_flow_run_status_idx` (`status`) USING BTREE,
   KEY `t_job_flow_run_flow_schedule_idx` (`flow_id`,`schedule_time`) USING BTREE,
-  KEY `t_job_flow_run_host_status_idx` (`host`,`status`) USING BTREE
+  KEY `t_job_flow_run_host_status_idx` (`host`,`status`) USING BTREE,
+  KEY `idx_job_flow_run_workspace_folder` (`workspace_id`,`folder_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
 
 -- ----------------------------

@@ -73,6 +73,22 @@ worker:
 Spring duration syntax such as `20s`, `5m`, and `12h` is accepted. `WorkerConfig` validates the
 minimums and limits during startup.
 
+## Job folder rollout
+
+Add the nullable folder columns while the old backend is running, then complete the
+tag-to-folder mapping before switching to the new backend. The old and new UIs can
+use that backend during the transition. The old UI can keep using the tag field
+and tag filters. Clients can list enabled folders via `GET /job-folders?parentId=...`.
+On create or move, omit `folderId` or send `null` to use the workspace root,
+or send the ID of an existing folder in the current workspace.
+Use `GET /job-folders/children` to list the root and
+`GET /job-folders/{folderId}/children` to list a specific folder. The backend
+stores the root as `0`. Copies inherit the source workflow's folder.
+New runs use the folder captured when the trigger builds the run candidate,
+including retries of the same candidate. After old instances are drained, backfill
+and verify any last null definition rows. Assign historical runs the migrated folder
+of their flow, resolve any orphan runs, then change both folder columns to `NOT NULL`.
+
 ## Storage
 
 `storage-dev.yml` and `storage-docker.yml` bind to `StorageProperties`:

@@ -39,6 +39,8 @@ public class JobFlowRun implements Identifiable {
     @TenantId
     private Long workspaceId;
 
+    private Long folderId;
+
     private JobFlowType type;
 
     private String cronExpr;

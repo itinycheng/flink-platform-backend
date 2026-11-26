@@ -4,6 +4,7 @@ package com.flink.platform.common.enums;
 public enum EntityType {
     JOB,
     FLOW,
+    FOLDER,
     FLOW_RUN,
     JOB_RUN
 }

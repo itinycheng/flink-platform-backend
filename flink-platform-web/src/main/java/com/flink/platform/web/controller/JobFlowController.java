@@ -8,6 +8,7 @@ import com.flink.platform.common.enums.JobFlowStatus;
 import com.flink.platform.common.enums.JobFlowType;
 import com.flink.platform.common.enums.OperationType;
 import com.flink.platform.common.util.DateUtil;
+import com.flink.platform.common.util.FolderUtil;
 import com.flink.platform.common.util.JsonUtil;
 import com.flink.platform.common.util.UuidGenerator;
 import com.flink.platform.dao.entity.ExecutionConfig;
@@ -65,6 +66,7 @@ import static com.flink.platform.common.enums.ResponseStatus.EXIST_UNFINISHED_PR
 import static com.flink.platform.common.enums.ResponseStatus.FLOW_ALREADY_IN_USE;
 import static com.flink.platform.common.enums.ResponseStatus.FLOW_ALREADY_SCHEDULED;
 import static com.flink.platform.common.enums.ResponseStatus.FLOW_NOT_IN_DELETED_STATUS;
+import static com.flink.platform.common.enums.ResponseStatus.INVALID_STATUS;
 import static com.flink.platform.common.enums.ResponseStatus.INVALID_WORKFLOW_TYPE;
 import static com.flink.platform.common.enums.ResponseStatus.NOT_RUNNABLE_STATUS;
 import static com.flink.platform.common.enums.ResponseStatus.NOT_SUPPORT_SCHEDULING;
@@ -119,8 +121,7 @@ public class JobFlowController {
             jobFlow.setStatus(ONLINE);
             jobFlow.setFlow(new JobFlowDag());
         }
-        jobFlowService.save(jobFlow);
-        return success(jobFlowRequest.getId());
+        return jobFlowService.createInFolder(jobFlow) ? success(jobFlow.getId()) : failure(SERVICE_ERROR);
     }
 
     @RequirePermission(TASK_EDIT)
@@ -138,6 +139,8 @@ public class JobFlowController {
 
         jobFlowRequest.setCode(null);
         jobFlowRequest.setUserId(null);
+        jobFlowRequest.setWorkspaceId(null);
+        jobFlowRequest.setFolderId(null);
 
         if (!OFFLINE.equals(jobFlowRequest.getStatus())) {
             jobFlowService.updateById(jobFlowRequest.getJobFlow());
@@ -210,6 +213,30 @@ public class JobFlowController {
         return success(jobFlowService.pageDetails(query));
     }
 
+    @RequirePermission(TASK_EDIT)
+    @Auditable(type = FLOW, operation = OperationType.UPDATE)
+    @PostMapping(value = "/move/{flowId}")
+    public ResultInfo<Long> move(@PathVariable Long flowId, @RequestBody JobFlowRequest request) {
+        request.setId(flowId);
+        var errorMsg = request.validateOnMove();
+        if (errorMsg != null) {
+            return failure(ERROR_PARAMETER, errorMsg);
+        }
+
+        var jobFlow = jobFlowService.getById(flowId);
+        if (jobFlow == null) {
+            return failure(ERROR_PARAMETER, "The workflow does not exist");
+        }
+
+        var folderId = FolderUtil.folderIdOrRoot(request.getFolderId());
+        if (folderId.equals(jobFlow.getFolderId())) {
+            return success(flowId);
+        }
+
+        boolean bool = jobFlowService.moveToFolder(flowId, folderId);
+        return bool ? success(flowId) : failure(INVALID_STATUS);
+    }
+
     @RequirePermission(TASK_VIEW)
     @GetMapping(value = "/idNameMapList")
     public ResultInfo<List<Map<String, Object>>> idNameMapList(
@@ -240,7 +267,7 @@ public class JobFlowController {
     public ResultInfo<Long> start(@PathVariable Long flowId) {
         var jobFlowRequest = new JobFlowRequest();
         jobFlowRequest.setId(flowId);
-        var errorMsg = jobFlowRequest.verifyId();
+        var errorMsg = jobFlowRequest.idNotNull();
         if (StringUtils.isNotBlank(errorMsg)) {
             return failure(ERROR_PARAMETER, errorMsg);
         }
@@ -288,7 +315,7 @@ public class JobFlowController {
     public ResultInfo<Long> stop(@PathVariable Long flowId) {
         var jobFlowRequest = new JobFlowRequest();
         jobFlowRequest.setId(flowId);
-        var errorMsg = jobFlowRequest.verifyId();
+        var errorMsg = jobFlowRequest.idNotNull();
         if (StringUtils.isNotBlank(errorMsg)) {
             return failure(ERROR_PARAMETER, errorMsg);
         }

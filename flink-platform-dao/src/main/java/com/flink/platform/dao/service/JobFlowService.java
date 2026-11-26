@@ -7,7 +7,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.flink.platform.common.enums.JobFlowStatus;
+import com.flink.platform.common.exception.DefinitionException;
 import com.flink.platform.common.model.JobVertex;
+import com.flink.platform.common.util.FolderUtil;
 import com.flink.platform.common.util.StringUtil;
 import com.flink.platform.common.util.UuidGenerator;
 import com.flink.platform.dao.entity.JobFlow;
@@ -25,6 +27,7 @@ import com.flink.platform.dao.view.JobFlowLatestRun;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +40,8 @@ import static com.flink.platform.common.enums.JobFlowStatus.OFFLINE;
 import static com.flink.platform.common.enums.JobFlowStatus.ONLINE;
 import static com.flink.platform.common.enums.JobFlowType.JOB_LIST;
 import static com.flink.platform.common.enums.JobType.CONDITION;
+import static com.flink.platform.common.enums.ResponseStatus.ERROR_PARAMETER;
+import static com.flink.platform.common.util.FolderUtil.ROOT_PARENT_ID;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import static java.util.stream.Collectors.toList;
@@ -56,6 +61,8 @@ public class JobFlowService extends ServiceImpl<JobFlowMapper, JobFlow> {
 
     private final JobRunInfoService jobRunInfoService;
 
+    private final JobFolderService jobFolderService;
+
     @Transactional(propagation = Propagation.MANDATORY)
     public JobFlow lockForUpdate(Long flowId) {
         return getOne(new QueryWrapper<JobFlow>()
@@ -65,9 +72,23 @@ public class JobFlowService extends ServiceImpl<JobFlowMapper, JobFlow> {
                 .last("FOR UPDATE"));
     }
 
-    @Transactional
+    public boolean createInFolder(JobFlow jobFlow) {
+        var folderId = FolderUtil.folderIdOrRoot(jobFlow.getFolderId());
+        requireFolderUnlessRoot(folderId);
+        jobFlow.setFolderId(folderId);
+        return save(jobFlow);
+    }
+
+    public boolean moveToFolder(Long flowId, Long folderId) {
+        requireFolderUnlessRoot(folderId);
+        var update = new JobFlow();
+        update.setId(flowId);
+        update.setFolderId(folderId);
+        return updateById(update);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public JobFlow cloneJobFlow(long flowId, Long userId) {
-        // clone jobFlow.
         final var jobFlow = getById(flowId);
         jobFlow.setId(null);
 
@@ -76,7 +97,7 @@ public class JobFlowService extends ServiceImpl<JobFlowMapper, JobFlow> {
         jobFlow.setCode(UuidGenerator.generateShortUuid());
         jobFlow.setStatus(OFFLINE);
         jobFlow.setUserId(userId);
-        save(jobFlow);
+        createInFolder(jobFlow);
 
         var flow = jobFlow.getFlow();
         if (flow == null) {
@@ -221,6 +242,7 @@ public class JobFlowService extends ServiceImpl<JobFlowMapper, JobFlow> {
         jobFlowRun.setFlowId(jobFlow.getId());
         jobFlowRun.setUserId(jobFlow.getUserId());
         jobFlowRun.setWorkspaceId(jobFlow.getWorkspaceId());
+        jobFlowRun.setFolderId(jobFlow.getFolderId());
         jobFlowRun.setFlow(jobFlow.getFlow());
         jobFlowRun.setPriority(jobFlow.getPriority());
         jobFlowRun.setTags(jobFlow.getTags());
@@ -239,6 +261,7 @@ public class JobFlowService extends ServiceImpl<JobFlowMapper, JobFlow> {
     public IPage<JobFlowDetails> pageDetails(JobFlowPageQuery query) {
         var wrapper = new LambdaQueryWrapper<JobFlow>()
                 .eq(nonNull(query.getId()), JobFlow::getId, query.getId())
+                .eq(nonNull(query.getFolderId()), JobFlow::getFolderId, query.getFolderId())
                 .eq(nonNull(query.getType()), JobFlow::getType, query.getType())
                 .like(isNotBlank(query.getName()), JobFlow::getName, query.getName())
                 .like(isNotBlank(query.getTag()), JobFlow::getTags, query.getTag())
@@ -264,5 +287,15 @@ public class JobFlowService extends ServiceImpl<JobFlowMapper, JobFlow> {
         var latestRuns = new HashMap<Long, JobFlowLatestRun>();
         baseMapper.selectLatestRunPerFlow(flowIds).forEach(flow -> latestRuns.put(flow.getFlowId(), flow));
         return latestRuns;
+    }
+
+    private void requireFolderUnlessRoot(long folderId) {
+        if (folderId == ROOT_PARENT_ID) {
+            return;
+        }
+
+        if (jobFolderService.findFolder(folderId) == null) {
+            throw new DefinitionException(ERROR_PARAMETER, "The folder does not exist");
+        }
     }
 }

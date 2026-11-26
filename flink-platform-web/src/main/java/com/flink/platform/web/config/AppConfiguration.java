@@ -30,12 +30,25 @@ public class AppConfiguration implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         String[] protectedPaths = {
-            "/jobInfo/**", "/jobRun/**", "/jobParam/**",
-            "/jobFlow/**", "/jobFlowRun/**", "/tag/**",
-            "/alert/**", "/resource/**", "/user/**",
-            "/worker/**", "/datasource/**", "/catalog/**",
-            "/dashboard/**", "/config/**", "/workspace/**",
-            "/stats/**", "/audit-logs/**", "/quartz/**",
+            "/jobInfo/**",
+            "/jobRun/**",
+            "/jobParam/**",
+            "/jobFlow/**",
+            "/jobFlowRun/**",
+            "/job-folders/**",
+            "/tag/**",
+            "/alert/**",
+            "/resource/**",
+            "/user/**",
+            "/worker/**",
+            "/datasource/**",
+            "/catalog/**",
+            "/dashboard/**",
+            "/config/**",
+            "/workspace/**",
+            "/stats/**",
+            "/audit-logs/**",
+            "/quartz/**",
             "/flink/**"
         };
 

@@ -13,7 +13,14 @@ public class DefinitionException extends RuntimeException {
 
     private ResponseStatus status;
 
+    private String message;
+
     public DefinitionException(ResponseStatus responseStatus) {
         this.status = responseStatus;
+    }
+
+    public DefinitionException(ResponseStatus responseStatus, String message) {
+        this.status = responseStatus;
+        this.message = message;
     }
 }

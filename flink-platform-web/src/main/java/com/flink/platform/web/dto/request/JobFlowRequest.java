@@ -72,7 +72,7 @@ public class JobFlowRequest {
     }
 
     public String validateOnUpdate() {
-        var msg = verifyId();
+        var msg = idNotNull();
         if (msg != null) {
             return msg;
         }
@@ -115,7 +115,11 @@ public class JobFlowRequest {
         return verifyFlow();
     }
 
-    public String verifyId() {
+    public String validateOnMove() {
+        return idNotNull();
+    }
+
+    public String idNotNull() {
         String errorMsg = null;
         if (getId() == null) {
             errorMsg = "The id of Job flow isn't null";

@@ -11,6 +11,7 @@ import lombok.EqualsAndHashCode;
 public class JobFlowPageQuery extends BasePageQuery {
 
     private Long id;
+    private Long folderId;
     private JobFlowType type;
     private String name;
     private String tag;

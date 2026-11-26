@@ -9,6 +9,7 @@ import com.flink.platform.dao.entity.Identifiable;
 import com.flink.platform.dao.service.AuditLogService;
 import com.flink.platform.dao.service.JobFlowRunService;
 import com.flink.platform.dao.service.JobFlowService;
+import com.flink.platform.dao.service.JobFolderService;
 import com.flink.platform.dao.service.JobInfoService;
 import com.flink.platform.dao.service.JobRunInfoService;
 import com.flink.platform.web.common.RequestContext;
@@ -26,6 +27,7 @@ import java.util.function.Function;
 
 import static com.flink.platform.common.enums.EntityType.FLOW;
 import static com.flink.platform.common.enums.EntityType.FLOW_RUN;
+import static com.flink.platform.common.enums.EntityType.FOLDER;
 import static com.flink.platform.common.enums.EntityType.JOB;
 import static com.flink.platform.common.enums.EntityType.JOB_RUN;
 import static com.flink.platform.common.enums.ResponseStatus.SUCCESS;
@@ -51,11 +53,13 @@ public class AuditAspect {
             AuditLogService auditLogService,
             JobInfoService jobInfoService,
             JobFlowService jobFlowService,
+            JobFolderService jobFolderService,
             JobFlowRunService jobFlowRunService,
             JobRunInfoService jobRunInfoService) {
         this.auditLogService = auditLogService;
         this.reReaders = new EnumMap<>(EntityType.class);
         this.reReaders.put(JOB, jobInfoService::getById);
+        this.reReaders.put(FOLDER, jobFolderService::getById);
         this.reReaders.put(FLOW, jobFlowService::getById);
         this.reReaders.put(FLOW_RUN, jobFlowRunService::getById);
         this.reReaders.put(JOB_RUN, jobRunInfoService::getById);

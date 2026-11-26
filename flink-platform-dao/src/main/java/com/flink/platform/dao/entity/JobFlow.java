@@ -42,6 +42,9 @@ public class JobFlow implements Identifiable {
     @TenantId
     private Long workspaceId;
 
+    /** current explorer folder. */
+    private Long folderId;
+
     /** job flow description. */
     private String description;
 

@@ -10,6 +10,7 @@ import com.flink.platform.dao.entity.JobRunInfo;
 import com.flink.platform.dao.service.AuditLogService;
 import com.flink.platform.dao.service.JobFlowRunService;
 import com.flink.platform.dao.service.JobFlowService;
+import com.flink.platform.dao.service.JobFolderService;
 import com.flink.platform.dao.service.JobInfoService;
 import com.flink.platform.dao.service.JobRunInfoService;
 import com.flink.platform.web.common.RequestContext;
@@ -44,6 +45,9 @@ class AuditAspectTest {
 
     @Mock
     private JobFlowService jobFlowService;
+
+    @Mock
+    private JobFolderService jobFolderService;
 
     @Mock
     private JobFlowRunService jobFlowRunService;

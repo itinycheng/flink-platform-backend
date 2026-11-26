@@ -42,7 +42,7 @@ public interface JobFlowMapper extends BaseMapper<JobFlow> {
         @Result(property = "params", column = "params", typeHandler = Jackson3TypeHandler.class),
     })
     @Select("""
-            SELECT id, code, name, user_id, workspace_id, description, type, cron_expr,
+            SELECT id, code, name, user_id, workspace_id, folder_id, description, type, cron_expr,
                    priority, config, tags, alerts, timeout, params, status,
                    create_time, update_time,
                    (SELECT u.username FROM t_user u WHERE u.id = f.user_id) AS username
