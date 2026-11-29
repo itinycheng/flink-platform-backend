@@ -17,7 +17,26 @@
 	<properties>
 		<frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
 		<skip.frontend>false</skip.frontend>
+		<frontend.build.script>build:dev</frontend.build.script>
+		<frontend.api.base>http://localhost:9104</frontend.api.base>
 	</properties>
+
+	<profiles>
+		<profile>
+			<id>test</id>
+			<properties>
+				<frontend.build.script>build:stage</frontend.build.script>
+				<frontend.api.base>/stage-api</frontend.api.base>
+			</properties>
+		</profile>
+		<profile>
+			<id>prod</id>
+			<properties>
+				<frontend.build.script>build</frontend.build.script>
+				<frontend.api.base>/prod-api</frontend.api.base>
+			</properties>
+		</profile>
+	</profiles>
 
 	<build>
 		<plugins>
@@ -27,7 +46,8 @@
 				<version>${frontend-maven-plugin.version}</version>
 				<configuration>
 					<workingDirectory>${basedir}/frontend</workingDirectory>
-					<nodeVersion>v16.17.1</nodeVersion>
+					<installDirectory>${project.build.directory}</installDirectory>
+					<nodeVersion>v22.23.1</nodeVersion>
 					<skip>${skip.frontend}</skip>
 				</configuration>
 				<executions>
@@ -39,13 +59,14 @@
 						</goals>
 					</execution>
 					<execution>
-						<id>npm install</id>
+						<id>npm ci</id>
 						<phase>generate-resources</phase>
 						<goals>
 							<goal>npm</goal>
 						</goals>
 						<configuration>
-							<arguments>install --registry=https://registry.npmjs.org/</arguments>
+							<!-- The embedded build uses the checked-in worker. MSW's postinstall rewrites it. -->
+							<arguments>ci --ignore-scripts</arguments>
 						</configuration>
 					</execution>
 					<execution>
@@ -55,7 +76,11 @@
 							<goal>npm</goal>
 						</goals>
 						<configuration>
-							<arguments>run build:${env}</arguments>
+							<arguments>run ${frontend.build.script}</arguments>
+							<environmentVariables>
+								<VITE_API_MODE>direct</VITE_API_MODE>
+								<VITE_API_BASE_URL>${frontend.api.base}</VITE_API_BASE_URL>
+							</environmentVariables>
 						</configuration>
 					</execution>
 				</executions>

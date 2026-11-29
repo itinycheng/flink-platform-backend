@@ -16,7 +16,7 @@ Run one command from the repository root:
 | `s3`    | `docker compose --profile s3 up --build -d`    | MinIO (`9000` API, `9001` console) |
 | `hdfs`  | `docker compose --profile hdfs up --build -d`  | HDFS (`9870` NameNode UI)          |
 
-Each profile packages the full Maven reactor, including the embedded legacy frontend, then starts MySQL and the
+Each profile packages the full Maven reactor, including the embedded Runnelo UI, then starts MySQL and the
 backend. Open
 [http://localhost:9104/actuator/health](http://localhost:9104/actuator/health) and look for `"status":"UP"`. Other
 shared ports are `3306` (MySQL), `9898` (gRPC), and `5005` (Java debugging).
@@ -44,11 +44,21 @@ Existing Docker data directories remain under `docker/` after `down`. For HDFS p
 | `flink-platform-grpc`                                      | Cross-node execution contract                                        |
 | `flink-platform-storage-*`, `flink-platform-environment-*` | Storage and execution environment adapters                           |
 | `flink-sql-submit-*`, `flink-platform-udf`                 | Flink-specific submission and UDF code                               |
-| `flink-platform-ui/frontend`                               | Embedded legacy frontend                                             |
+| `flink-platform-ui/frontend`                               | Embedded Runnelo UI submodule                                        |
 
-The separate [Runnelo UI](https://github.com/itinycheng/runnelo-ui) project is the current frontend development
-reference. It uses mocks while its new backend contract is being defined; its existing API shapes should not be assumed
-to match this backend.
+[Runnelo UI](https://github.com/itinycheng/runnelo-ui) is developed in its own repository. Its dev server defaults to
+mocks. The embedded build calls the backend directly. Docker uses the same origin, and Maven uses the API URL for the
+selected profile. Set `-Dfrontend.api.base=...` to override that URL at build time.
+
+After pushing UI changes to `runnelo-ui/main`, update the submodule revision in this repository before building:
+
+```bash
+git submodule update --remote --checkout -- flink-platform-ui/frontend
+git add -- flink-platform-ui/frontend
+```
+
+The previous Vue frontend remains a code reference. Its final embedded revision before the switch was
+[`7850cfc`](https://github.com/itinycheng/flink-platform-frontend/tree/7850cfccc69a761d9f8b3f01243071edf01557a5).
 
 ## Compile
 
@@ -62,6 +72,14 @@ JDK. For a backend-only change:
 This builds the web module and required reactor modules, including the configured formatting, Checkstyle, and NullAway
 checks. The embedded frontend is outside this reactor subset. For a full-reactor Java-only build, pass
 `-Dskip.frontend=true`.
+
+To build and launch the backend with the embedded UI and a configured local MySQL instance:
+
+```bash
+git submodule update --init --recursive
+./mvnw clean package -DskipTests
+java -jar flink-platform-web/target/flink-platform-web-0.0.1.jar --spring.profiles.active=dev
+```
 
 `flink-platform-common`, `flink-platform-udf`, and `flink-sql-submit-*` compile to Java 8 bytecode;
 check their POMs before using newer Java APIs.

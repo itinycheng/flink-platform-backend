@@ -9,7 +9,7 @@ COPY . .
 RUN --mount=type=cache,target=/root/.m2 \
     --mount=type=cache,target=/root/.npm \
     --mount=type=cache,target=/src/flink-platform-ui/frontend/node_modules \
-    VUE_APP_BASE_API=/ ./mvnw -B -Dmaven.test.skip=true package
+    ./mvnw -B -Dmaven.test.skip=true -Dfrontend.api.base=/ package
 
 FROM eclipse-temurin:21-jre-jammy
 

@@ -1,4 +1,4 @@
-[submodule "flink-platform-ui/frontend"]
+[submodule "runnelo-ui"]
 	path = flink-platform-ui/frontend
-	url = https://github.com/itinycheng/flink-platform-frontend.git
-	branch = master
+	url = https://github.com/itinycheng/runnelo-ui.git
+	branch = main

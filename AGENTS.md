@@ -78,7 +78,7 @@ unless the owner explicitly asks to combine them.
 - `flink-platform-storage-*`, `flink-platform-environment-*`, `flink-platform-plugin-*`: adapters and integration
   boundaries.
 - `flink-sql-submit-*`, `flink-platform-udf`: Flink-specific subprocess and UDF code; Java 8 source compatibility.
-- `flink-platform-ui/frontend`: embedded legacy frontend, distinct from the separate `runnelo-ui` project.
+- `flink-platform-ui/frontend`: `runnelo-ui` submodule for the embedded frontend.
 
 The root POM and relevant module POMs are the source of truth for modules and build rules. Use
 the [architecture and source map](docs/architecture.md) to locate the affected runtime path

@@ -19,14 +19,19 @@ services for its job type.
    ./mvnw -pl flink-platform-web -am compile
    ```
 
-   The embedded legacy frontend is outside this reactor subset. The web module still copies any
-   existing `flink-platform-ui/frontend/dist` assets. This command does not build the separate
-   Runnelo UI project.
+   The web module copies any existing `flink-platform-ui/frontend/dist` assets into
+   `flink-platform-web/src/main/resources/static`. Follow the [full build instructions](../README.md#compile)
+   to build Runnelo UI too. If this checkout still contains the legacy frontend, back up its
+   checkout and generated static files before initializing the new submodule, or use a fresh checkout.
 
-4. Start `com.flink.platform.web.PlatformWebApplication` from the IDE with the `dev` profile. The
-   checked-in dev settings use HTTP port `9104` and gRPC port `9898`. MySQL must be reachable;
-   verify storage and execution services before running workflows.
+4. Use the [Maven package and launch commands](../README.md#compile), or start
+   `com.flink.platform.web.PlatformWebApplication` from the IDE with the `dev` profile. The
+   checked-in dev settings use HTTP port `9104` and gRPC port `9898`. MySQL must be reachable.
+   Verify storage and execution services before running workflows. To start MySQL and the backend
+   together, use [Docker Compose's `local` profile](../README.md#run-locally-with-docker).
 
-The separate [Runnelo UI](https://github.com/itinycheng/runnelo-ui) has its own
+The [Runnelo UI](https://github.com/itinycheng/runnelo-ui) submodule has its own
 [development instructions](https://github.com/itinycheng/runnelo-ui#quick-start). Its default
 development mode uses mocks; running it does not verify backend integration.
+For an embedded deployment with CAS or OIDC, set `auth.frontend-url` to the URL
+serving the embedded UI and register it with the identity provider.
