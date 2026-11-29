@@ -76,9 +76,16 @@ minimums and limits during startup.
 ## Job folder rollout
 
 Add the nullable folder columns while the old backend is running, then complete the
-tag-to-folder mapping before switching to the new backend. The old and new UIs can
-use that backend during the transition. The old UI can keep using the tag field
-and tag filters. Clients can list enabled folders via `GET /job-folders?parentId=...`.
+tag-to-folder mapping before switching to the new backend. For each existing flow,
+including soft-deleted flows, parse `t_job_flow.tags` as JSON and match tag codes
+exactly to `JOB_FLOW` tags in `t_tag` in the same workspace. Review the resulting
+flow-to-tag mapping. Choose one tag explicitly for flows with multiple tags, and
+resolve missing or malformed tag lists, stale or disabled tags, and invalid or
+conflicting folder names manually.
+
+The old and new UIs can use that backend during the transition. The old UI can keep
+using the tag field and tag filters. Clients can list enabled folders via
+`GET /job-folders?parentId=...`.
 On create or move, omit `folderId` or send `null` to use the workspace root,
 or send the ID of an existing folder in the current workspace.
 Use `GET /job-folders/children` to list the root and

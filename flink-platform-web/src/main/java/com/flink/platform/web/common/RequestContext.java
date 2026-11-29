@@ -1,6 +1,6 @@
 package com.flink.platform.web.common;
 
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Supplier;
@@ -45,7 +45,7 @@ public final class RequestContext {
     public static Long requireWorkspaceId() {
         var context = HOLDER.get();
         if (context == null || context.workspaceId() == null) {
-            throw new DefinitionException(INVALID_WORKSPACE_ID);
+            throw new ApiRequestException(INVALID_WORKSPACE_ID);
         }
         return context.workspaceId();
     }

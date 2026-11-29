@@ -3,7 +3,7 @@ package com.flink.platform.web.config.auth;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.dao.service.SessionService;
 import com.flink.platform.dao.service.UserService;
 import com.flink.platform.web.config.AuthProperties;
@@ -125,17 +125,17 @@ public class OidcAuthProvider extends SessionAuthProvider {
     public SsoUser handleCallback(String code, @Nullable String state) {
         if (StringUtils.isEmpty(code)) {
             log.warn("OIDC callback missing 'code' parameter");
-            throw new DefinitionException(SSO_AUTH_FAILED);
+            throw new ApiRequestException(SSO_AUTH_FAILED);
         }
 
         if (StringUtils.isEmpty(state)) {
             log.warn("OIDC callback missing state parameter");
-            throw new DefinitionException(SSO_AUTH_FAILED);
+            throw new ApiRequestException(SSO_AUTH_FAILED);
         }
         var stateExpiry = stateCache.remove(state); // atomic: claim the state
         if (stateExpiry == null || Instant.now().isAfter(stateExpiry)) {
             log.warn("OIDC callback invalid or expired state: {}", state);
-            throw new DefinitionException(SSO_AUTH_FAILED);
+            throw new ApiRequestException(SSO_AUTH_FAILED);
         }
 
         var tokenResponse = exchangeCode(code, props.getFrontendUrl());
@@ -157,14 +157,14 @@ public class OidcAuthProvider extends SessionAuthProvider {
             var response = restTemplate.postForEntity(tokenEndpoint, new HttpEntity<>(body, headers), String.class);
             if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
                 log.error("OIDC token exchange failed: {}", response.getStatusCode());
-                throw new DefinitionException(SSO_AUTH_FAILED);
+                throw new ApiRequestException(SSO_AUTH_FAILED);
             }
             return response.getBody();
-        } catch (DefinitionException e) {
+        } catch (ApiRequestException e) {
             throw e;
         } catch (Exception e) {
             log.error("OIDC token exchange request failed", e);
-            throw new DefinitionException(SSO_AUTH_FAILED);
+            throw new ApiRequestException(SSO_AUTH_FAILED);
         }
     }
 
@@ -175,7 +175,7 @@ public class OidcAuthProvider extends SessionAuthProvider {
             String idToken = root.path("id_token").asText(null);
             if (StringUtils.isEmpty(idToken)) {
                 log.error("OIDC token response missing id_token");
-                throw new DefinitionException(SSO_AUTH_FAILED);
+                throw new ApiRequestException(SSO_AUTH_FAILED);
             }
 
             // Decode JWT payload (middle part) — no signature verification needed;
@@ -183,7 +183,7 @@ public class OidcAuthProvider extends SessionAuthProvider {
             String[] parts = idToken.split("\\.");
             if (parts.length < 3) {
                 log.error("OIDC id_token is not a valid JWT (expected 3 parts, got {})", parts.length);
-                throw new DefinitionException(SSO_AUTH_FAILED);
+                throw new ApiRequestException(SSO_AUTH_FAILED);
             }
             byte[] payloadBytes = Base64.getUrlDecoder().decode(parts[1]);
             Map<String, Object> claims = objectMapper.readValue(payloadBytes, new TypeReference<>() {});
@@ -194,7 +194,7 @@ public class OidcAuthProvider extends SessionAuthProvider {
                 log.error(
                         "OIDC id_token missing configured claim '{}' and email",
                         props.getOidc().getUsernameClaim());
-                throw new DefinitionException(SSO_AUTH_FAILED);
+                throw new ApiRequestException(SSO_AUTH_FAILED);
             }
 
             String email = (String) claims.get("email");
@@ -204,11 +204,11 @@ public class OidcAuthProvider extends SessionAuthProvider {
                 username = StringUtils.isNotEmpty(email) ? email : externalId;
             }
             return new SsoUser(externalId, username, email);
-        } catch (DefinitionException e) {
+        } catch (ApiRequestException e) {
             throw e;
         } catch (Exception e) {
             log.error("Failed to parse OIDC id_token", e);
-            throw new DefinitionException(SSO_AUTH_FAILED);
+            throw new ApiRequestException(SSO_AUTH_FAILED);
         }
     }
 }

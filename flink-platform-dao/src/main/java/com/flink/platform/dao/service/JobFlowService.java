@@ -7,7 +7,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.flink.platform.common.enums.JobFlowStatus;
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.common.model.JobVertex;
 import com.flink.platform.common.util.FolderUtil;
 import com.flink.platform.common.util.StringUtil;
@@ -295,7 +295,7 @@ public class JobFlowService extends ServiceImpl<JobFlowMapper, JobFlow> {
         }
 
         if (jobFolderService.findFolder(folderId) == null) {
-            throw new DefinitionException(ERROR_PARAMETER, "The folder does not exist");
+            throw new ApiRequestException(ERROR_PARAMETER, "The folder does not exist");
         }
     }
 }

@@ -1,7 +1,7 @@
 package com.flink.platform.web.config.interceptor;
 
 import com.flink.platform.common.constants.Constant;
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.dao.entity.User;
 import com.flink.platform.web.annotation.RequirePermission;
 import jakarta.annotation.Nonnull;
@@ -33,7 +33,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
         var user = (User) request.getAttribute(Constant.SESSION_USER);
         if (user == null) {
-            throw new DefinitionException(USER_HAVE_NO_PERMISSION);
+            throw new ApiRequestException(USER_HAVE_NO_PERMISSION);
         }
         var permission = annotation.value();
         var userRoles = user.getRoles();
@@ -46,18 +46,18 @@ public class PermissionInterceptor implements HandlerInterceptor {
         // Workspace-level permission check
         var workspaceIdStr = request.getHeader("X-Workspace-Id");
         if (StringUtils.isEmpty(workspaceIdStr)) {
-            throw new DefinitionException(INVALID_WORKSPACE_ID);
+            throw new ApiRequestException(INVALID_WORKSPACE_ID);
         }
 
         long workspaceId;
         try {
             workspaceId = Long.parseLong(workspaceIdStr);
         } catch (NumberFormatException e) {
-            throw new DefinitionException(INVALID_WORKSPACE_ID);
+            throw new ApiRequestException(INVALID_WORKSPACE_ID);
         }
 
         if (userRoles == null || !userRoles.hasWorkspacePermission(workspaceId, permission)) {
-            throw new DefinitionException(USER_HAVE_NO_PERMISSION);
+            throw new ApiRequestException(USER_HAVE_NO_PERMISSION);
         }
 
         return true;

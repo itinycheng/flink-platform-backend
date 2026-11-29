@@ -1,6 +1,6 @@
 package com.flink.platform.web.auth;
 
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.dao.service.SessionService;
 import com.flink.platform.dao.service.UserService;
 import com.flink.platform.web.config.AuthProperties;
@@ -74,14 +74,14 @@ class OidcAuthProviderTest {
     }
 
     @Test
-    void handleCallback_throwsDefinitionException_whenNoCode() {
-        assertThatThrownBy(() -> provider.handleCallback(null, "some-state")).isInstanceOf(DefinitionException.class);
+    void handleCallback_throwsApiRequestException_whenNoCode() {
+        assertThatThrownBy(() -> provider.handleCallback(null, "some-state")).isInstanceOf(ApiRequestException.class);
     }
 
     @Test
-    void handleCallback_throwsDefinitionException_whenStateInvalid() {
+    void handleCallback_throwsApiRequestException_whenStateInvalid() {
         assertThatThrownBy(() -> provider.handleCallback("auth-code", "invalid-state-not-in-cache"))
-                .isInstanceOf(DefinitionException.class);
+                .isInstanceOf(ApiRequestException.class);
     }
 
     @Test

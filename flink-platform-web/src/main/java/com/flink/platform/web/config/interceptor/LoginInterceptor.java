@@ -1,7 +1,7 @@
 package com.flink.platform.web.config.interceptor;
 
 import com.flink.platform.common.constants.Constant;
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.common.util.NumberUtil;
 import com.flink.platform.web.annotation.WorkspaceOptional;
 import com.flink.platform.web.common.RequestContext;
@@ -38,17 +38,17 @@ public class LoginInterceptor implements HandlerInterceptor {
 
         var user = authProvider.authenticate(request);
         if (user == null) {
-            throw new DefinitionException(UNAUTHORIZED);
+            throw new ApiRequestException(UNAUTHORIZED);
         }
 
         if (LOCKED.equals(user.getStatus())) {
             log.info("User is locked: {}", user.getUsername());
-            throw new DefinitionException(USER_LOCKED);
+            throw new ApiRequestException(USER_LOCKED);
         }
 
         var workspaceId = NumberUtil.toLong(request.getHeader("X-Workspace-Id"));
         if (workspaceId == null && !isWorkspaceOptional(handler)) {
-            throw new DefinitionException(INVALID_WORKSPACE_ID);
+            throw new ApiRequestException(INVALID_WORKSPACE_ID);
         }
 
         request.setAttribute(Constant.SESSION_USER, user);

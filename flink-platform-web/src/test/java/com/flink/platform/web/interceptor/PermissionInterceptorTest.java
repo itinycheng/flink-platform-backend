@@ -2,7 +2,7 @@ package com.flink.platform.web.interceptor;
 
 import com.flink.platform.common.enums.Permission;
 import com.flink.platform.common.enums.Role;
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.common.model.UserRoles;
 import com.flink.platform.dao.entity.User;
 import com.flink.platform.web.annotation.RequirePermission;
@@ -79,7 +79,7 @@ class PermissionInterceptorTest {
         var ann = annotation(Permission.SYSTEM_MANAGE);
         when(handlerMethod.getMethodAnnotation(RequirePermission.class)).thenReturn(ann);
         when(request.getAttribute(SESSION_USER)).thenReturn(userWithRoles(null, Map.of(1L, Role.ADMIN)));
-        assertThrows(DefinitionException.class, () -> interceptor.preHandle(request, response, handlerMethod));
+        assertThrows(ApiRequestException.class, () -> interceptor.preHandle(request, response, handlerMethod));
     }
 
     @Test
@@ -97,7 +97,7 @@ class PermissionInterceptorTest {
         when(handlerMethod.getMethodAnnotation(RequirePermission.class)).thenReturn(ann);
         when(request.getAttribute(SESSION_USER)).thenReturn(userWithRoles(null, Map.of(1L, Role.OPERATOR)));
         when(request.getHeader("X-Workspace-Id")).thenReturn("1");
-        assertThrows(DefinitionException.class, () -> interceptor.preHandle(request, response, handlerMethod));
+        assertThrows(ApiRequestException.class, () -> interceptor.preHandle(request, response, handlerMethod));
     }
 
     @Test
@@ -106,7 +106,7 @@ class PermissionInterceptorTest {
         when(handlerMethod.getMethodAnnotation(RequirePermission.class)).thenReturn(ann);
         when(request.getAttribute(SESSION_USER)).thenReturn(userWithRoles(null, Map.of(1L, Role.DEVELOPER)));
         when(request.getHeader("X-Workspace-Id")).thenReturn(null);
-        assertThrows(DefinitionException.class, () -> interceptor.preHandle(request, response, handlerMethod));
+        assertThrows(ApiRequestException.class, () -> interceptor.preHandle(request, response, handlerMethod));
     }
 
     @Test
@@ -115,7 +115,7 @@ class PermissionInterceptorTest {
         when(handlerMethod.getMethodAnnotation(RequirePermission.class)).thenReturn(ann);
         when(request.getAttribute(SESSION_USER)).thenReturn(userWithRoles(null, Map.of(1L, Role.DEVELOPER)));
         when(request.getHeader("X-Workspace-Id")).thenReturn("not-a-number");
-        assertThrows(DefinitionException.class, () -> interceptor.preHandle(request, response, handlerMethod));
+        assertThrows(ApiRequestException.class, () -> interceptor.preHandle(request, response, handlerMethod));
     }
 
     @Test
@@ -126,14 +126,14 @@ class PermissionInterceptorTest {
         user.setRoles(null);
         when(request.getAttribute(SESSION_USER)).thenReturn(user);
         when(request.getHeader("X-Workspace-Id")).thenReturn("1");
-        assertThrows(DefinitionException.class, () -> interceptor.preHandle(request, response, handlerMethod));
+        assertThrows(ApiRequestException.class, () -> interceptor.preHandle(request, response, handlerMethod));
     }
 
     @Test
     void rejects_whenUserAttributeIsNull() {
         when(handlerMethod.getMethodAnnotation(RequirePermission.class)).thenReturn(mock(RequirePermission.class));
         when(request.getAttribute(SESSION_USER)).thenReturn(null);
-        assertThrows(DefinitionException.class, () -> interceptor.preHandle(request, response, handlerMethod));
+        assertThrows(ApiRequestException.class, () -> interceptor.preHandle(request, response, handlerMethod));
     }
 
     @Test
@@ -142,6 +142,6 @@ class PermissionInterceptorTest {
         when(handlerMethod.getMethodAnnotation(RequirePermission.class)).thenReturn(ann);
         when(request.getAttribute(SESSION_USER)).thenReturn(userWithRoles(null, Map.of(99L, Role.DEVELOPER)));
         when(request.getHeader("X-Workspace-Id")).thenReturn("1");
-        assertThrows(DefinitionException.class, () -> interceptor.preHandle(request, response, handlerMethod));
+        assertThrows(ApiRequestException.class, () -> interceptor.preHandle(request, response, handlerMethod));
     }
 }

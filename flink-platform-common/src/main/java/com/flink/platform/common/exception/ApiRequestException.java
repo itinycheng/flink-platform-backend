@@ -9,17 +9,17 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-public class DefinitionException extends RuntimeException {
+public class ApiRequestException extends RuntimeException {
 
     private ResponseStatus status;
 
     private String message;
 
-    public DefinitionException(ResponseStatus responseStatus) {
+    public ApiRequestException(ResponseStatus responseStatus) {
         this.status = responseStatus;
     }
 
-    public DefinitionException(ResponseStatus responseStatus, String message) {
+    public ApiRequestException(ResponseStatus responseStatus, String message) {
         this.status = responseStatus;
         this.message = message;
     }

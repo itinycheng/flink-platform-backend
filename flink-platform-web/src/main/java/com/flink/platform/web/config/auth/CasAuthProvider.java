@@ -1,6 +1,6 @@
 package com.flink.platform.web.config.auth;
 
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.dao.service.SessionService;
 import com.flink.platform.dao.service.UserService;
 import com.flink.platform.web.config.AuthProperties;
@@ -62,7 +62,7 @@ public class CasAuthProvider extends SessionAuthProvider {
     @Override
     public SsoUser handleCallback(String ticket, @Nullable String state) {
         if (StringUtils.isEmpty(ticket)) {
-            throw new DefinitionException(SSO_AUTH_FAILED);
+            throw new ApiRequestException(SSO_AUTH_FAILED);
         }
 
         var casProps = props.getCas();
@@ -82,7 +82,7 @@ public class CasAuthProvider extends SessionAuthProvider {
             return new SsoUser(externalId, username, email);
         } catch (Exception e) {
             log.error("CAS serviceValidate request failed", e);
-            throw new DefinitionException(SSO_AUTH_FAILED);
+            throw new ApiRequestException(SSO_AUTH_FAILED);
         }
     }
 }

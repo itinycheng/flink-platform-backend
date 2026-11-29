@@ -1,7 +1,7 @@
 package com.flink.platform.web.service;
 
 import com.baomidou.dynamic.datasource.annotation.DS;
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.dao.entity.JobFolder;
 import com.flink.platform.dao.service.JobFolderService;
 import lombok.RequiredArgsConstructor;
@@ -38,12 +38,12 @@ public class JobFolderWriteService {
         }
 
         if (folderService.wouldCreateCycle(folderId, parentId)) {
-            throw new DefinitionException(ERROR_PARAMETER, "The destination must be outside the folder subtree");
+            throw new ApiRequestException(ERROR_PARAMETER, "The destination must be outside the folder subtree");
         }
 
         var existing = folderService.findFolder(folder.getName(), parentId);
         if (existing != null && !existing.getId().equals(folderId)) {
-            throw new DefinitionException(ERROR_PARAMETER, "A folder with the same name already exists");
+            throw new ApiRequestException(ERROR_PARAMETER, "A folder with the same name already exists");
         }
 
         var update = new JobFolder();
@@ -60,7 +60,7 @@ public class JobFolderWriteService {
         }
 
         if (folderService.hasChildren(folderId)) {
-            throw new DefinitionException(ERROR_PARAMETER, "The folder has children");
+            throw new ApiRequestException(ERROR_PARAMETER, "The folder has children");
         }
 
         var update = new JobFolder();
@@ -78,7 +78,7 @@ public class JobFolderWriteService {
 
         var parentId = folder.getParentId();
         if (parentId != ROOT_PARENT_ID && folderService.findFolder(parentId) == null) {
-            throw new DefinitionException(ERROR_PARAMETER, "The parent folder does not exist");
+            throw new ApiRequestException(ERROR_PARAMETER, "The parent folder does not exist");
         }
 
         var update = new JobFolder();
@@ -90,7 +90,7 @@ public class JobFolderWriteService {
     private JobFolder lockForUpdateOrThrow(Long folderId) {
         var folder = folderService.lockForUpdate(folderId);
         if (folder == null) {
-            throw new DefinitionException(ERROR_PARAMETER, "The folder doesn't exist, id" + folderId);
+            throw new ApiRequestException(ERROR_PARAMETER, "The folder doesn't exist, id" + folderId);
         }
         return folder;
     }

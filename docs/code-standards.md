@@ -16,7 +16,7 @@ project-specific constraints to the affected code.
 
 For new custom mapper methods, use SQL verbs: `select*` (including aggregates), `insert*`,
 `update*`, or `delete*`. Service reads should express their return contract: `get*` returns one
-non-null object or throws `DefinitionException`; `find*` may return `null`; `list*` and `map*`
+non-null object or throws `ApiRequestException`; `find*` may return `null`; `list*` and `map*`
 return empty values rather than `null`; `page*` returns `IPage`; `count*` and `exists*` return
 scalars. Include the key in map method names. For writes, prefer a domain verb such as `submit*`
 or `cancel*` when it conveys more than generic CRUD. Do not use mapper-style `select*` or `query*`

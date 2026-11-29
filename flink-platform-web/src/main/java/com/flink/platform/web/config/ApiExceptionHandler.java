@@ -1,6 +1,6 @@
 package com.flink.platform.web.config;
 
-import com.flink.platform.common.exception.DefinitionException;
+import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.common.exception.UncaughtException;
 import com.flink.platform.web.dto.ResultInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +25,7 @@ public class ApiExceptionHandler {
         }
 
         log.warn("API request failed", e);
-        if (e instanceof DefinitionException exception) {
+        if (e instanceof ApiRequestException exception) {
             return failure(exception.getStatus(), exception.getMessage());
         }
 
