@@ -271,7 +271,8 @@ CREATE TABLE `t_job` (
   `status` varchar(32) NOT NULL COMMENT 'ONLINE, OFFLINE, etc',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT 'create time',
   `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'update time',
-  PRIMARY KEY (`id`) USING BTREE
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_job_workspace_flow` (`workspace_id`,`flow_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='job config info';
 
 -- ----------------------------
@@ -350,7 +351,7 @@ CREATE TABLE `t_job_flow_run` (
   `user_id` bigint(11) NOT NULL,
   `workspace_id` bigint(11) NOT NULL,
   `folder_id` bigint(11) NOT NULL COMMENT 'folder id; legacy runs use migration assignment',
-  `flow_id` int(11) NOT NULL,
+  `flow_id` bigint(11) NOT NULL,
   `type` varchar(64) NOT NULL,
   `cron_expr` varchar(64) DEFAULT NULL,
   `flow` text DEFAULT NULL,
@@ -369,13 +370,11 @@ CREATE TABLE `t_job_flow_run` (
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `t_job_flow_run_flow_id_idx` (`flow_id`) USING BTREE,
-  KEY `t_job_flow_run_create_time_idx` (`create_time`) USING BTREE,
   KEY `t_job_flow_run_name_idx` (`name`) USING BTREE,
-  KEY `t_job_flow_run_end_time_idx` (`end_time`) USING BTREE,
-  KEY `t_job_flow_run_status_idx` (`status`) USING BTREE,
-  KEY `t_job_flow_run_flow_schedule_idx` (`flow_id`,`schedule_time`) USING BTREE,
   KEY `t_job_flow_run_host_status_idx` (`host`,`status`) USING BTREE,
-  KEY `idx_job_flow_run_workspace_folder` (`workspace_id`,`folder_id`)
+  KEY `idx_job_flow_run_workspace_folder` (`workspace_id`,`folder_id`),
+  KEY `idx_job_flow_run_workspace_end_time` (`workspace_id`,`end_time`),
+  KEY `idx_job_flow_run_workspace_status` (`workspace_id`,`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4;
 
 -- ----------------------------
@@ -404,12 +403,11 @@ CREATE TABLE `t_job_run` (
   `stop_time` datetime DEFAULT NULL COMMENT 'stop time',
   `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT 'create time',
   PRIMARY KEY (`id`),
-  KEY `t_job_run_create_time_idx` (`create_time`) USING BTREE,
   KEY `t_job_run_job_id_idx` (`job_id`) USING BTREE,
   KEY `t_job_run_flow_run_id_idx` (`flow_run_id`) USING BTREE,
   KEY `t_job_run_name_idx` (`name`) USING BTREE,
-  KEY `t_job_run_stop_time_idx` (`stop_time`) USING BTREE,
-  KEY `t_job_run_status_idx` (`status`) USING BTREE
+  KEY `idx_job_run_workspace_stop_time` (`workspace_id`,`stop_time`),
+  KEY `idx_job_run_workspace_status` (`workspace_id`,`status`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='job run info';
 
 -- ----------------------------

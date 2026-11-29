@@ -214,3 +214,11 @@ ALTER TABLE platform.t_job_flow
     MODIFY COLUMN folder_id bigint(11) NOT NULL COMMENT 'current folder id';
 ALTER TABLE platform.t_job_flow_run
     MODIFY COLUMN folder_id bigint(11) NOT NULL;
+
+-- 2026-11-29: independent workflow run flow ID migration.
+-- MySQL 8.0 copies the table for this type change and blocks writes until it completes.
+-- Schedule a maintenance window, or use your online schema change process instead.
+ALTER TABLE platform.t_job_flow_run
+    MODIFY COLUMN flow_id bigint(11) NOT NULL,
+    ALGORITHM=COPY,
+    LOCK=SHARED;

@@ -89,6 +89,10 @@ including retries of the same candidate. After old instances are drained, backfi
 and verify any last null definition rows. Assign historical runs the migrated folder
 of their flow, resolve any orphan runs, then change both folder columns to `NOT NULL`.
 
+Schedule the `t_job_flow_run.flow_id` change from `INT` to `BIGINT` independently.
+MySQL 8.0 copies the table and blocks writes during the direct change. Use a maintenance
+window or an online schema change process. See [migration.sql](sql/migration.sql).
+
 ## Storage
 
 `storage-dev.yml` and `storage-docker.yml` bind to `StorageProperties`:

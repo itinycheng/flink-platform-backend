@@ -6,7 +6,8 @@ services for its job type.
 1. Create a **new development database** and inspect [schema.sql](sql/schema.sql) before importing
    it. The file contains Quartz tables, platform tables, and seed data, and it drops existing
    tables. For an existing database, review [migration.sql](sql/migration.sql) and the current
-   schema instead of replaying the full schema file.
+   schema instead of replaying the full schema file. To apply the optional index changes,
+   follow the execution steps in [index-tuning.sql](sql/index-tuning.sql).
 2. Configure the `dev` profile for your machine in
    `flink-platform-web/src/main/resources/application-dev.yml`. Check the `master_platform` MySQL
    datasource, authentication, HTTP and gRPC ports. Configure the selected storage backend in
