@@ -6,7 +6,6 @@ import com.flink.platform.dao.service.UserService;
 import com.flink.platform.web.config.AuthProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -42,7 +41,6 @@ public class CasAuthProvider extends SessionAuthProvider {
     }
 
     @Override
-    @NonNull
     public String getLoginRedirectUrl() {
         return UriComponentsBuilder.fromUriString(props.getCas().getServerUrl() + "/login")
                 .queryParam("service", props.getFrontendUrl())
@@ -51,7 +49,6 @@ public class CasAuthProvider extends SessionAuthProvider {
     }
 
     @Override
-    @NonNull
     public String getLogoutRedirectUrl() {
         return UriComponentsBuilder.fromUriString(props.getCas().getServerUrl() + "/logout")
                 .queryParam("service", props.getFrontendUrl())

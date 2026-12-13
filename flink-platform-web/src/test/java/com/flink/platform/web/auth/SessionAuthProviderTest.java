@@ -7,6 +7,7 @@ import com.flink.platform.web.config.AuthProperties;
 import com.flink.platform.web.config.auth.SessionAuthProvider;
 import com.flink.platform.web.config.auth.SsoUser;
 import jakarta.servlet.http.HttpServletRequest;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,7 +49,7 @@ class SessionAuthProviderTest {
         }
 
         @Override
-        public SsoUser handleCallback(String ticketOrCode, @Nullable String state) {
+        public SsoUser handleCallback(@NonNull String ticketOrCode, @Nullable String state) {
             return null;
         }
     }

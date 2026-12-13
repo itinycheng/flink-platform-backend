@@ -82,11 +82,11 @@ public class JobFlowRun implements Identifiable {
     private LocalDateTime createTime;
 
     public String getDuration() {
-        if (startTime == null || endTime == null) {
+        if (startTime == null) {
             return EMPTY;
         }
 
-        var duration = Duration.between(startTime, endTime);
+        var duration = Duration.between(startTime, endTime != null ? endTime : LocalDateTime.now());
         return DurationUtil.humanizeDuration(duration);
     }
 }

@@ -1,8 +1,8 @@
 package com.flink.platform.web.quartz;
 
+import com.flink.platform.common.exception.QuartzException;
 import com.flink.platform.common.util.ExceptionUtil;
 import com.flink.platform.dao.entity.JobFlow;
-import com.flink.platform.web.common.QuartzException;
 import com.flink.platform.web.lifecycle.AppRunner;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;

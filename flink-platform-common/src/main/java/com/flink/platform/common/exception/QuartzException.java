@@ -1,4 +1,4 @@
-package com.flink.platform.web.common;
+package com.flink.platform.common.exception;
 
 /** Quartz exception. */
 public class QuartzException extends RuntimeException {

@@ -27,12 +27,13 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static com.flink.platform.common.constants.Constant.EMPTY;
 import static com.flink.platform.common.enums.ResponseStatus.SSO_AUTH_FAILED;
+import static com.flink.platform.common.util.Preconditions.checkNotNull;
 
 /**
- * OIDC Authorization Code flow provider. Active when {@code auth.type=oidc}.
- * Works with any OIDC-compliant provider (Entra ID, Casdoor OIDC, Okta, etc.)
- * via standard discovery at {@code {authority}/.well-known/openid-configuration}.
+ * OIDC Authorization Code flow provider. Active when {@code auth.type=oidc}. Works with any OIDC-compliant provider
+ * (Entra ID, Casdoor OIDC, Okta, etc.) via standard discovery at {@code {authority}/.well-known/openid-configuration}.
  */
 @Slf4j
 @Component
@@ -43,17 +44,12 @@ public class OidcAuthProvider extends SessionAuthProvider {
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
-
-    /** Discovered endpoints, cached at startup. */
-    private String authorizationEndpoint;
-
-    private String tokenEndpoint;
-
-    @Nullable
-    private String endSessionEndpoint;
-
     /** Short-lived state store for CSRF protection: state → expiry. */
     private final ConcurrentHashMap<String, Instant> stateCache = new ConcurrentHashMap<>();
+
+    /** Discovered endpoints, cached at startup. */
+    @Nullable
+    private Endpoints endpoints;
 
     @Autowired
     public OidcAuthProvider(
@@ -71,31 +67,26 @@ public class OidcAuthProvider extends SessionAuthProvider {
     public void discoverEndpoints() {
         var discoveryUrl = props.getOidc().getAuthority() + "/.well-known/openid-configuration";
         try {
-            String json = restTemplate.getForObject(discoveryUrl, String.class);
-            if (json == null) {
+            var json = restTemplate.getForObject(discoveryUrl, String.class);
+            if (StringUtils.isBlank(json)) {
                 throw new IllegalStateException("Empty response from OIDC discovery endpoint");
             }
-            JsonNode node = objectMapper.readTree(json);
-            authorizationEndpoint = node.path("authorization_endpoint").asText();
-            tokenEndpoint = node.path("token_endpoint").asText();
-            endSessionEndpoint = node.path("end_session_endpoint").asText(null);
-            log.info(
-                    "OIDC discovery complete. auth={} token={} endSession={}",
-                    authorizationEndpoint,
-                    tokenEndpoint,
-                    endSessionEndpoint);
-        } catch (IllegalStateException e) {
-            throw e;
+            var node = objectMapper.readTree(json);
+            endpoints = new Endpoints(
+                    checkNotNull(node.get("authorization_endpoint")).asText(),
+                    checkNotNull(node.get("token_endpoint")).asText(),
+                    node.path("end_session_endpoint").asText(EMPTY));
+            log.info("OIDC discovery complete. endpoints: {}", endpoints);
         } catch (Exception e) {
             throw new IllegalStateException("OIDC discovery failed for " + discoveryUrl, e);
         }
     }
 
     @Override
-    @Nullable
     public String getLogoutRedirectUrl() {
-        if (endSessionEndpoint == null) {
-            return null;
+        var endSessionEndpoint = endpoints().endSession();
+        if (StringUtils.isBlank(endSessionEndpoint)) {
+            return EMPTY;
         }
         return UriComponentsBuilder.fromUriString(endSessionEndpoint)
                 .queryParam("post_logout_redirect_uri", props.getFrontendUrl())
@@ -111,7 +102,7 @@ public class OidcAuthProvider extends SessionAuthProvider {
         stateCache.entrySet().removeIf(e -> Instant.now().isAfter(e.getValue()));
         stateCache.put(state, expiry);
 
-        return UriComponentsBuilder.fromUriString(authorizationEndpoint)
+        return UriComponentsBuilder.fromUriString(endpoints().authorization())
                 .queryParam("response_type", "code")
                 .queryParam("client_id", props.getOidc().getClientId())
                 .queryParam("redirect_uri", props.getFrontendUrl())
@@ -142,6 +133,10 @@ public class OidcAuthProvider extends SessionAuthProvider {
         return extractUser(tokenResponse);
     }
 
+    // ====================================================
+    // ====================== private =====================
+    // ====================================================
+
     private String exchangeCode(String code, String callbackUrl) {
         var headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -154,7 +149,8 @@ public class OidcAuthProvider extends SessionAuthProvider {
         body.add("client_secret", props.getOidc().getClientSecret());
 
         try {
-            var response = restTemplate.postForEntity(tokenEndpoint, new HttpEntity<>(body, headers), String.class);
+            var response =
+                    restTemplate.postForEntity(endpoints().token(), new HttpEntity<>(body, headers), String.class);
             if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
                 log.error("OIDC token exchange failed: {}", response.getStatusCode());
                 throw new ApiRequestException(SSO_AUTH_FAILED);
@@ -211,4 +207,10 @@ public class OidcAuthProvider extends SessionAuthProvider {
             throw new ApiRequestException(SSO_AUTH_FAILED);
         }
     }
+
+    private Endpoints endpoints() {
+        return checkNotNull(endpoints, "OIDC discovery has not completed");
+    }
+
+    private record Endpoints(String authorization, String token, String endSession) {}
 }

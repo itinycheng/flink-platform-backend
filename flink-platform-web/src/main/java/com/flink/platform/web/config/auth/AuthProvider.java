@@ -4,20 +4,22 @@ import com.flink.platform.dao.entity.User;
 import jakarta.servlet.http.HttpServletRequest;
 import org.jspecify.annotations.Nullable;
 
+import static com.flink.platform.common.constants.Constant.EMPTY;
+
 /**
  * Authentication SPI. All auth modes (token, CAS, OIDC) implement this interface.
  * Implementations are selected via the {@code auth.type} configuration property.
  */
 public interface AuthProvider {
 
-    /** SSO redirect URL for the login button; {@code null} in token mode. */
+    /** SSO redirect URL for the login button; empty in token mode. */
     default String getLoginRedirectUrl() {
-        return null;
+        return EMPTY;
     }
 
-    /** SSO logout URL to destroy the SSO session; {@code null} in token mode. */
+    /** SSO logout URL to destroy the SSO session; empty in token mode. */
     default String getLogoutRedirectUrl() {
-        return null;
+        return EMPTY;
     }
 
     /**

@@ -6,11 +6,11 @@ import com.flink.platform.common.util.NumberUtil;
 import com.flink.platform.web.annotation.WorkspaceOptional;
 import com.flink.platform.web.common.RequestContext;
 import com.flink.platform.web.config.auth.AuthProvider;
-import jakarta.annotation.Nonnull;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
@@ -30,8 +30,7 @@ public class LoginInterceptor implements HandlerInterceptor {
     private final AuthProvider authProvider;
 
     @Override
-    public boolean preHandle(
-            @Nonnull HttpServletRequest request, @Nonnull HttpServletResponse response, @Nonnull Object handler) {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
@@ -65,10 +64,7 @@ public class LoginInterceptor implements HandlerInterceptor {
 
     @Override
     public void afterCompletion(
-            @Nonnull HttpServletRequest request,
-            @Nonnull HttpServletResponse response,
-            @Nonnull Object handler,
-            Exception ex) {
+            HttpServletRequest request, HttpServletResponse response, Object handler, @Nullable Exception ex) {
         RequestContext.clear();
     }
 }

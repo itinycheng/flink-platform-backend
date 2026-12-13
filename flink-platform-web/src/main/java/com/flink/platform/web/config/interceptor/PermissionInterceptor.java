@@ -4,7 +4,6 @@ import com.flink.platform.common.constants.Constant;
 import com.flink.platform.common.exception.ApiRequestException;
 import com.flink.platform.dao.entity.User;
 import com.flink.platform.web.annotation.RequirePermission;
-import jakarta.annotation.Nonnull;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
@@ -20,8 +19,7 @@ import static com.flink.platform.common.enums.ResponseStatus.USER_HAVE_NO_PERMIS
 public class PermissionInterceptor implements HandlerInterceptor {
 
     @Override
-    public boolean preHandle(
-            @Nonnull HttpServletRequest request, @Nonnull HttpServletResponse response, @Nonnull Object handler) {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         if (!(handler instanceof HandlerMethod handlerMethod)) {
             return true;
         }
