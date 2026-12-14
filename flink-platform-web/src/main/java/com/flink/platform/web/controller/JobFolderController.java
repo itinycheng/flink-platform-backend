@@ -31,6 +31,7 @@ import static com.flink.platform.common.enums.Permission.TASK_EDIT;
 import static com.flink.platform.common.enums.Permission.TASK_VIEW;
 import static com.flink.platform.common.enums.ResponseStatus.ERROR_PARAMETER;
 import static com.flink.platform.common.enums.ResponseStatus.SERVICE_ERROR;
+import static com.flink.platform.common.enums.Status.DELETED;
 import static com.flink.platform.common.enums.Status.ENABLE;
 import static com.flink.platform.common.util.FolderUtil.ROOT_PARENT_ID;
 import static com.flink.platform.web.dto.ResultInfo.failure;
@@ -148,5 +149,12 @@ public class JobFolderController {
         var folders = folderService.listChildren(parentId);
         var flows = folderService.listFlowsInFolder(parentId);
         return success(new JobFolderChildren(folders, flows));
+    }
+
+    /** Soft-deleted folders for the trash, newest first. */
+    @RequirePermission(TASK_VIEW)
+    @GetMapping("/deleted")
+    public ResultInfo<List<JobFolder>> deleted() {
+        return success(folderService.listByStatus(DELETED));
     }
 }

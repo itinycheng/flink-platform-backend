@@ -3,6 +3,7 @@ package com.flink.platform.dao.service;
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.flink.platform.common.enums.Status;
 import com.flink.platform.dao.entity.JobFlow;
 import com.flink.platform.dao.entity.JobFolder;
 import com.flink.platform.dao.mapper.JobFlowMapper;
@@ -57,6 +58,14 @@ public class JobFolderService extends ServiceImpl<JobFolderMapper, JobFolder> {
                 .eq(JobFolder::getParentId, parentId)
                 .eq(JobFolder::getStatus, ENABLE)
                 .orderByAsc(JobFolder::getId));
+    }
+
+    /** Folders in the given status, newest first; used by the trash listing. */
+    public List<JobFolder> listByStatus(Status status) {
+        return list(new QueryWrapper<JobFolder>()
+                .lambda()
+                .eq(JobFolder::getStatus, status)
+                .orderByDesc(JobFolder::getId));
     }
 
     public List<JobFlow> listFlowsInFolder(long folderId) {

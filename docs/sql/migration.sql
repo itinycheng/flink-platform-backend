@@ -210,6 +210,8 @@ ALTER TABLE platform.t_job_flow_run
 
 -- Phase 2 only: run after every definition and historical run has a validated folder_id.
 -- Historical runs need an explicit migration assignment; a null row makes either ALTER fail.
+-- Definitions created before folders existed sit at the root folder (0).
+UPDATE platform.t_job_flow SET folder_id = 0 WHERE folder_id IS NULL;
 ALTER TABLE platform.t_job_flow
     MODIFY COLUMN folder_id bigint(11) NOT NULL COMMENT 'current folder id';
 ALTER TABLE platform.t_job_flow_run
