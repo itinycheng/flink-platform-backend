@@ -38,6 +38,7 @@ import static com.flink.platform.common.enums.Permission.WORKSPACE_VIEW;
 import static com.flink.platform.common.enums.ResponseStatus.ERROR_PARAMETER;
 import static com.flink.platform.common.enums.Role.SUPER_ADMIN;
 import static com.flink.platform.common.enums.Status.DELETED;
+import static com.flink.platform.common.enums.WorkspaceType.SHARED;
 import static com.flink.platform.web.dto.ResultInfo.failure;
 import static com.flink.platform.web.dto.ResultInfo.success;
 
@@ -61,6 +62,8 @@ public class WorkspaceController {
 
         var workspace = request.getWorkspace();
         workspace.setId(null);
+        workspace.setType(SHARED);
+        workspace.setOwnerId(null);
         workspace.setStatus(request.getStatus());
         if (workspace.getConfig() == null) {
             workspace.setConfig(new WorkspaceConfig());
@@ -78,6 +81,8 @@ public class WorkspaceController {
         }
 
         var workspace = request.getWorkspace();
+        workspace.setType(null);
+        workspace.setOwnerId(null);
         workspaceService.updateById(workspace);
         return success(workspace);
     }

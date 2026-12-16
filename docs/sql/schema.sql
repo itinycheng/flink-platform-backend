@@ -436,12 +436,15 @@ CREATE TABLE `t_workspace` (
   `id` bigint(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(64) NOT NULL COMMENT 'workspace name',
   `description` varchar(255) DEFAULT NULL COMMENT 'description',
+  `type` varchar(16) NOT NULL DEFAULT 'SHARED' COMMENT 'PERSONAL or SHARED',
+  `owner_id` bigint DEFAULT NULL COMMENT 'Personal workspace owner user ID',
   `config` varchar(1024) NOT NULL COMMENT 'workspace config',
   `status` varchar(32) NOT NULL COMMENT 'workspace status',
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'update time',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'create time',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `t_workspace_name_unique` (`name`)
+  UNIQUE KEY `t_workspace_name_unique` (`name`),
+  UNIQUE KEY `uk_workspace_owner_id` (`owner_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='workspace';
 
 -- ----------------------------

@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;
 import com.flink.platform.common.enums.Status;
+import com.flink.platform.common.enums.WorkspaceType;
 import com.flink.platform.dao.entity.config.WorkspaceConfig;
 import lombok.AccessLevel;
 import lombok.Data;
@@ -27,6 +28,10 @@ public class Workspace {
     private String name;
 
     private String description;
+
+    private WorkspaceType type;
+
+    private Long ownerId;
 
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private WorkspaceConfig config;
