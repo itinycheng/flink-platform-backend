@@ -441,8 +441,9 @@ Still required as DB-backed concurrency coverage:
 
 | Concern | Current location |
 |---|---|
-| Flow scheduling and wait deadline | `flink-platform-web/.../service/FlowScheduleService.java` |
-| Run snapshot construction and transactional creation | `flink-platform-web/.../service/FlowRunCreationService.java` |
+| Flow scheduling | `flink-platform-web/.../service/FlowScheduleService.java` |
+| Admission rules and wait deadline | `flink-platform-web/.../flowrun/FlowRunBizService.java` |
+| Run snapshot construction and transactional creation | `flink-platform-web/.../flowrun/FlowRunTriggerService.java`, `flink-platform-web/.../flowrun/FlowRunCreationService.java` |
 | Quartz trigger adapter and legacy duplicate alert | `flink-platform-web/.../quartz/JobFlowRunner.java` |
 | Scheduled/run-once Quartz creation | `flink-platform-web/.../quartz/QuartzService.java` |
 | Waiting polling and deadline | `flink-platform-web/.../runner/FlowRunCoordinator.java` |

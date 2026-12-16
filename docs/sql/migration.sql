@@ -224,3 +224,19 @@ ALTER TABLE platform.t_job_flow_run
     MODIFY COLUMN flow_id bigint(11) NOT NULL,
     ALGORITHM=COPY,
     LOCK=SHARED;
+
+-- 2026-12-16: Personal workspace schema (MySQL 8.0.16 or later).
+-- Apply this section at rollout before deploying code that reads the new columns.
+-- Existing workspaces receive SHARED and a NULL owner. Provision Personal workspaces separately.
+ALTER TABLE platform.t_workspace
+    ADD COLUMN `type` varchar(16) NOT NULL DEFAULT 'SHARED' COMMENT 'PERSONAL or SHARED' AFTER description,
+    ADD COLUMN owner_id bigint DEFAULT NULL COMMENT 'Personal workspace owner user ID' AFTER `type`,
+    ADD UNIQUE KEY uk_workspace_owner_id (owner_id);
+
+-- Roll back these columns only before any Personal workspace has been created.
+-- SELECT COUNT(*) FROM platform.t_workspace WHERE `type` = 'PERSONAL';
+-- If the count is zero, after reverting the application:
+-- ALTER TABLE platform.t_workspace
+--     DROP INDEX uk_workspace_owner_id,
+--     DROP COLUMN owner_id,
+--     DROP COLUMN `type`;

@@ -73,7 +73,7 @@ honours any more:
 `Dependency.latestCronExpr` was renamed to `flowCronExpr` because it is no longer part of the
 `latest*` group resolved from the run.
 
-**`FlowScheduleService.resolveWaitDeadline` deliberately reads the run's snapshotted cron and
+**`FlowRunBizService.resolveWaitDeadline` deliberately reads the run's snapshotted cron and
 schedule time.** A deadline is a contract fixed when the run was created; editing the downstream's
 own cron should not make a run that is already waiting time out early. The asymmetry is intentional.
 

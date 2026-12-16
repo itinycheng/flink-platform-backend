@@ -183,7 +183,7 @@ The minimal fixed-delay warning is implemented. Remaining work should proceed as
 |---|---|
 | Alert dispatch + the two modes | `flink-platform-alert/.../AlertSendingService.java` |
 | Waiting poller and warning | `flink-platform-web/.../runner/FlowRunCoordinator.java` (`advanceWaitingRuns`, `collectPendingActions`, `sendWaitingWarnings`) |
-| Wait-deadline calculation | `flink-platform-web/.../service/FlowScheduleService.java` (`resolveWaitDeadline`) |
+| Wait-deadline calculation | `flink-platform-web/.../flowrun/FlowRunBizService.java` (`resolveWaitDeadline`) |
 | Dependency evaluation + `latest*` back-fill | `flink-platform-web/.../service/DependencyService.java` |
 | Per-item message precedent (job-level DEPENDENT) | `flink-platform-web/.../command/dependent/DependentCommandBuilder.java` |
 | Duplicate-run guard that floods | `flink-platform-web/.../quartz/JobFlowRunner.java` |

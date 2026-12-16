@@ -23,12 +23,14 @@ source before changing a contract.
 ## Scheduling and execution
 
 `JobFlowController` starts and stops workflow schedules and accepts one-off runs.
-`FlowScheduleService` manages Quartz registration and wait deadlines. `FlowRunCreationService`
-owns run creation: it snapshots the definition and execution configuration into a `JobFlowRun`,
-locks the definition, evaluates conflicts and expired waits, and inserts the run. Quartz stores its
-jobs in MySQL; when a trigger fires, `JobFlowRunner` and sub-flow commands (`FlowCommandExecutor`)
-call `FlowRunTriggerService`, which creates the run and then publishes its timeout and blocked
-alerts. There is no in-memory handoff queue.
+`FlowScheduleService` manages Quartz registration. `FlowRunBizService` owns admission conflict
+rules and wait-deadline calculation. `FlowRunTriggerService` builds the `JobFlowRun` snapshot
+from the definition and execution configuration, and `FlowRunCreationService` locks the
+definition, evaluates conflicts and expired waits, and inserts the run. Quartz stores its jobs in
+MySQL. `JobFlowRunner` handles Quartz triggers, and `FlowCommandExecutor` handles sub-flow commands.
+Both call `FlowRunTriggerService`, which sends alerts when admission is blocked.
+`FlowRunStateService` sends timeout alerts after the transaction marking the expired run as failed
+commits. There is no in-memory handoff queue.
 
 Each worker's `FlowRunCoordinator.drainAndExecute` polls for its non-terminal runs, ordered by
 priority and bounded by available executor slots. It advances waiting runs and dispatches
