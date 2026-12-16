@@ -3,6 +3,7 @@ package com.flink.platform.dao.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.flink.platform.common.annotation.TenantId;
 import com.flink.platform.common.enums.EntityType;
 import com.flink.platform.common.enums.OperationType;
 import lombok.AccessLevel;
@@ -20,6 +21,10 @@ public class AuditLog {
 
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+
+    /** Workspace of the audited request. */
+    @TenantId
+    private Long workspaceId;
 
     /** primary key of the audited entity. */
     private Long entityId;

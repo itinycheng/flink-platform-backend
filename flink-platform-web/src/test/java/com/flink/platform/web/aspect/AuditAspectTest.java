@@ -100,6 +100,7 @@ class AuditAspectTest {
         assertEquals(OperationType.INSERT, saved.getOperation());
         assertEquals(42L, saved.getEntityId());
         assertEquals(7L, saved.getOperatorId());
+        assertEquals(100L, saved.getWorkspaceId());
         assertSame(ResultInfo.class, result.getClass());
     }
 

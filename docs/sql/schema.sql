@@ -561,6 +561,7 @@ CREATE TABLE `t_config` (
 -- ----------------------------
 CREATE TABLE `t_audit_log` (
   `id` bigint(11) NOT NULL AUTO_INCREMENT COMMENT 'id',
+  `workspace_id` bigint(11) DEFAULT NULL COMMENT 'workspace of the audited request',
   `entity_id` bigint(11) NOT NULL COMMENT 'entity primary key',
   `entity_type` varchar(64) NOT NULL COMMENT 'entity type: JOB, USER, RESOURCE, etc.',
   `operation` varchar(16) NOT NULL COMMENT 'INSERT | UPDATE | DELETE | SCHEDULE | UNSCHEDULE | RUN | KILL',
@@ -568,6 +569,7 @@ CREATE TABLE `t_audit_log` (
   `operator_id` bigint(11) DEFAULT NULL COMMENT 'user id who made the change',
   `operate_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'change time',
   PRIMARY KEY (`id`),
+  KEY `idx_audit_log_workspace_id` (`workspace_id`, `id`) USING BTREE,
   KEY `t_audit_log_entity_id_idx` (`entity_id`) USING BTREE,
   KEY `t_audit_log_entity_type_idx` (`entity_type`) USING BTREE,
   KEY `t_audit_log_operator_id_idx` (`operator_id`) USING BTREE,

@@ -127,6 +127,7 @@ public class AuditAspect {
         }
 
         var auditLog = new AuditLog();
+        auditLog.setWorkspaceId(RequestContext.getWorkspaceId());
         auditLog.setEntityType(auditable.type());
         auditLog.setOperation(auditable.operation());
         auditLog.setEntityId(snapshot.getId());

@@ -208,10 +208,17 @@ ALTER TABLE platform.t_job_flow_run
 ALTER TABLE platform.t_job_flow_run
     ADD INDEX idx_job_flow_run_workspace_folder (workspace_id, folder_id);
 
--- Phase 2 only: run after every definition and historical run has a validated folder_id.
--- Historical runs need an explicit migration assignment; a null row makes either ALTER fail.
--- Definitions created before folders existed sit at the root folder (0).
-UPDATE platform.t_job_flow SET folder_id = 0 WHERE folder_id IS NULL;
+-- Phase 2 only: run after old writers are drained and historical runs have a validated folder_id.
+-- Untagged definitions created before folders existed sit at the root folder (0).
+-- The application serializes empty tag lists as JSON arrays.
+-- Resolve any remaining unmapped definitions before enforcing NOT NULL below.
+UPDATE platform.t_job_flow SET folder_id = 0
+WHERE folder_id IS NULL
+  AND CASE
+          WHEN tags IS NULL OR TRIM(tags) = '' THEN TRUE
+          WHEN JSON_VALID(tags) THEN JSON_TYPE(tags) = 'ARRAY' AND JSON_LENGTH(tags) = 0
+          ELSE FALSE
+      END;
 ALTER TABLE platform.t_job_flow
     MODIFY COLUMN folder_id bigint(11) NOT NULL COMMENT 'current folder id';
 ALTER TABLE platform.t_job_flow_run
@@ -224,6 +231,31 @@ ALTER TABLE platform.t_job_flow_run
     MODIFY COLUMN flow_id bigint(11) NOT NULL,
     ALGORITHM=COPY,
     LOCK=SHARED;
+
+-- 2026-12-16: Audit log workspace column. Apply independently of Personal workspace provisioning.
+-- Existing audit rows keep their snapshots; rows whose snapshot has no usable workspace ID stay NULL.
+ALTER TABLE platform.t_audit_log
+    ADD COLUMN workspace_id bigint(11) DEFAULT NULL COMMENT 'workspace of the audited request' AFTER id,
+    ADD INDEX idx_audit_log_workspace_id (workspace_id, id);
+
+-- Backfill existing audit rows from their entity snapshot; malformed snapshots are skipped.
+-- Rerun this UPDATE after every serving instance runs the new code: pre-upgrade instances keep
+-- writing rows with NULL workspace_id until cutover finishes. Do not rerun the ALTER above.
+UPDATE platform.t_audit_log
+SET workspace_id = CAST(
+    CASE WHEN JSON_VALID(snapshot)
+         THEN JSON_UNQUOTE(JSON_EXTRACT(snapshot, '$.workspaceId'))
+    END AS UNSIGNED)
+WHERE workspace_id IS NULL
+  AND CASE WHEN JSON_VALID(snapshot)
+           THEN JSON_UNQUOTE(JSON_EXTRACT(snapshot, '$.workspaceId')) REGEXP '^[1-9][0-9]*$'
+           ELSE FALSE
+      END;
+
+-- The old application can run with these additive fields. Drop only before recording new workspace IDs.
+-- ALTER TABLE platform.t_audit_log
+--     DROP INDEX idx_audit_log_workspace_id,
+--     DROP COLUMN workspace_id;
 
 -- 2026-12-16: Personal workspace schema (MySQL 8.0.16 or later).
 -- Apply this section at rollout before deploying code that reads the new columns.

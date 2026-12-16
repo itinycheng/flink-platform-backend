@@ -3,6 +3,7 @@ package com.flink.platform.web.config;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
+import com.flink.platform.dao.entity.AuditLog;
 import com.flink.platform.dao.entity.TagInfo;
 import com.flink.platform.web.common.RequestContext;
 import net.sf.jsqlparser.expression.LongValue;
@@ -28,6 +29,7 @@ class WorkspaceTenantLineHandlerTest {
         // resolved name changes with it and the literal-"t_tag" assertions below start failing.
         var assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
         TableInfoHelper.initTableInfo(assistant, TagInfo.class);
+        TableInfoHelper.initTableInfo(assistant, AuditLog.class);
     }
 
     @AfterEach
@@ -72,6 +74,17 @@ class WorkspaceTenantLineHandlerTest {
         RequestContext.set(new RequestContext.Context(1L, 42L));
         var out = rewrite("SELECT id, code FROM t_tag WHERE id = 1");
         assertTrue(out.contains("workspace_id = 42"), out);
+    }
+
+    @Test
+    void scopesAuditLogListAndDetailWithTheWorkspaceColumn() throws Exception {
+        RequestContext.set(new RequestContext.Context(1L, 42L));
+
+        var list = rewrite("SELECT id FROM t_audit_log ORDER BY id DESC");
+        var detail = rewrite("SELECT snapshot FROM t_audit_log WHERE id = 5");
+
+        assertTrue(list.contains("WHERE workspace_id = 42"), list);
+        assertTrue(detail.contains("WHERE id = 5 AND workspace_id = 42"), detail);
     }
 
     @Test
