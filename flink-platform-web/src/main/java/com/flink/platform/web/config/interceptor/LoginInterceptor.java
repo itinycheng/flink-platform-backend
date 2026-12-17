@@ -45,7 +45,7 @@ public class LoginInterceptor implements HandlerInterceptor {
             throw new ApiRequestException(USER_LOCKED);
         }
 
-        var workspaceId = NumberUtil.toLong(request.getHeader("X-Workspace-Id"));
+        var workspaceId = NumberUtil.toLongOrNull(request.getHeader("X-Workspace-Id"));
         if (workspaceId == null && !isWorkspaceOptional(handler)) {
             throw new ApiRequestException(INVALID_WORKSPACE_ID);
         }

@@ -11,11 +11,9 @@ and view their Runs through the existing screens. Vue keeps its current routes a
 selection behavior. React adds workspace-scoped hash URLs as an independently reviewed part of
 the first release.
 
-Shared already lists members and edits their roles through the existing User APIs and
-`t_user.roles.workspaces`. Keep that model and its admin flow. This release adds target
-authorization to Shared member operations and protects Personal from role assignment. Personal
-is accessible only to its owner. Private task sharing and cross-workspace copy are Phase 2.
-They can ship after Personal and the React workspace URLs.
+Shared member management uses the existing User APIs and `t_user.roles.workspaces`.
+The role editor is intended for Shared grants. Private task sharing and cross-workspace copy
+are Phase 2 and can ship after Personal and the React workspace URLs.
 
 ## Data and account lifecycle
 
@@ -27,29 +25,29 @@ Keep the existing `t_workspace` table and ID sequence. The
 | `type` | `PERSONAL` or `SHARED`. The `SHARED` default classifies the existing Workspace rows and lets older binaries continue inserting Shared rows during schema rollout. |
 | `owner_id` | The account ID for Personal and NULL for Shared. The unique nullable index permits one Personal per account and multiple Shared workspaces. Validate the type and owner combination in the application. |
 
-Account creation and first OIDC/CAS provisioning create Personal in the same transaction. An
-administrator-created account owns its own Personal. Initialize existing accounts with a
-repeatable backfill before enabling the release. Preserve current Workspace IDs, resources, and
-Shared grants.
+Account creation and first OIDC/CAS provisioning create Personal and write the owner's
+`DEVELOPER` role to the existing role map in one transaction. An administrator-created account
+owns its own Personal. Existing accounts currently keep their assigned workspaces on login.
+Choose how to initialize their Personal workspace before rollout. Initialization must preserve
+existing Shared grants and give the owner a stored `DEVELOPER` role.
 
 ## HTTP and client compatibility
 
 Use the existing token checks, `X-Workspace-Id`, request context, and
 [tenant handler](../../flink-platform-web/src/main/java/com/flink/platform/web/config/WorkspaceTenantLineHandler.java).
-Validate the selected Workspace and its access before binding the request scope. Personal grants
-its owner the existing `DEVELOPER` permission set for workspace operations. Platform authority and
-Shared roles retain their current meanings. Personal ownership stays outside role assignment.
+Personal provisioning writes the owner's `DEVELOPER` role. Business requests continue through
+the existing role checks. The [permission follow-up](../../TODO.md#p1--scope-super_admin-to-system-management)
+tracks stricter enforcement of Personal ownership and actual target authorization, along with
+the change to global `SUPER_ADMIN` permissions.
 
 Keep the existing API paths, numeric Workspace IDs, and response envelope. `/workspace/list`
-adds the caller's Personal and the type needed to filter it from legacy role editors. `/login`
-honors a valid requested Workspace. Otherwise it selects the existing eligible Shared default,
-then the caller's Personal. The old Workspace administration views continue to manage Shared.
-Grant or deny access to the actual target ID on the server.
-
-Keep the Shared member list and role editor. The backend checks permission on the target Shared
-Workspace on member reads and role writes. The role editor filters out Personal, and the backend
-rejects Personal role assignments sent directly to the existing API. Keep Shared roles, payloads,
-and storage intact.
+places the caller's Personal first, followed by accessible Shared workspaces ordered by ID.
+It includes the type needed to filter Personal from legacy role editors. Vue sends its saved
+Workspace ID as an optional login hint. `/login` honors an accessible hint and otherwise uses
+the first Workspace in the same list. Workspace administration supports Shared updates and deletes.
+`SUPER_ADMIN` can also update Personal Workspace settings. `/user/info` and user management
+endpoints return the stored role map. The client increment will filter Personal entries and
+options in the role editor.
 
 ## React workspace URLs
 
@@ -62,10 +60,10 @@ primary interactions of the existing pages.
 
 ## Worker selection and execution
 
-Use the existing Worker registry and Workspace Worker selection. Configure one default pool of
-eligible Workers for Personal and retain existing Shared assignments. Use the persisted Workspace
-when choosing a submission or recovery Worker. The smoke check covers a Personal task completing
-and a waiting Personal Run being picked up by another eligible Worker.
+Worker routing follows the existing task and Workspace configuration. A Personal workspace
+created without a Worker list has an empty Workspace picker and no recovery candidates.
+`SUPER_ADMIN` sets the initial Worker list through the existing Workspace update API.
+Future assignment options are tracked in [TODO.md](../../TODO.md#personal-workspace-worker-assignment).
 
 Keep Quartz, the Flow and Job execution lifecycle, gRPC, and existing
 [cross-Shared workflow waits](flow-dependency-model.md#deliberate-dependencies-cross-workspaces)

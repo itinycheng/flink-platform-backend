@@ -1,5 +1,41 @@
 # TODO
 
+## P1 · Scope `SUPER_ADMIN` to System Management
+
+Start immediately after the [multi-workspace rollout](docs/design/workspace-multi-space.md).
+`SUPER_ADMIN` currently grants task permissions through the global-role check. Treat it as
+a system manager that grants only `SYSTEM_MANAGE`.
+
+- [ ] Make platform management APIs and UI routes usable with `SYSTEM_MANAGE` and no selected
+      workspace. Use permission checks for system management and remove the arbitrary workspace
+      fallback at login.
+- [ ] Remove global-role shortcuts for `WORKSPACE_*` and `TASK_*` in the backend and frontend.
+      Authorize the actual target workspace. Running or stopping tasks and enabling or disabling
+      schedules in a Shared workspace requires an explicit role with `TASK_EXEC` there. Review
+      role-grant paths so system administrators cannot grant themselves task access.
+- [ ] Enforce Personal ownership for every account, including `SUPER_ADMIN`. An administrator
+      uses their own Personal workspace through its owner role. Another user's Personal workspace
+      stays out of their selector and role editor, and direct requests to view its resources or
+      runs, assign roles, or execute tasks are denied. Preserve explicit system management access
+      for Worker configuration. Check both the workspace
+      header and target IDs in paths or payloads.
+- [ ] Keep the stored `SUPER_ADMIN` value for the rollout. Review existing administrators who
+      operate Shared tasks and grant `OPERATOR` only in the workspaces they support. Verify system
+      management without workspace membership, Shared execution with and without an explicit
+      grant, and Personal access for the owner and for another system administrator.
+
+---
+
+## Personal Workspace Worker Assignment
+
+For the initial rollout, `SUPER_ADMIN` can configure `config.workers` through the existing
+Workspace update API. The task picker and recovery continue to use the workspace's Worker list.
+
+- [ ] Evaluate how new Personal workspaces should receive Workers without manual setup.
+- [ ] Preserve existing Workspace Worker assignments when the new policy rolls out.
+
+---
+
 ## Ad-hoc Job Logical Time
 
 Flow-run schedule-time and concurrency semantics are documented in

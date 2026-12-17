@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.flink.platform.common.enums.ResponseStatus;
 import com.flink.platform.dao.entity.Session;
 import com.flink.platform.dao.entity.User;
-import com.flink.platform.dao.entity.Workspace;
 import com.flink.platform.dao.service.SessionService;
 import com.flink.platform.dao.service.UserService;
 import com.flink.platform.dao.service.WorkspaceService;
@@ -32,8 +31,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import static com.flink.platform.common.enums.Role.SUPER_ADMIN;
-import static com.flink.platform.common.enums.Status.ENABLE;
 import static com.flink.platform.web.dto.ResultInfo.failure;
 import static com.flink.platform.web.dto.ResultInfo.success;
 
@@ -99,35 +96,28 @@ public class LoginController {
     }
 
     private ResultInfo<Map<String, Object>> passwordLogin(LoginRequest req, String clientIp) {
-        var loginUser = userService.getOne(new QueryWrapper<User>()
+        var user = userService.getOne(new QueryWrapper<User>()
                 .lambda()
                 .eq(User::getUsername, req.getUsername())
                 .eq(User::getPassword, req.getPassword()));
-        if (loginUser == null) {
+        if (user == null) {
             return failure(ResponseStatus.USER_NAME_PASSWD_ERROR);
         }
 
-        var session = getOrCreateSession(loginUser.getId(), clientIp);
-        return buildLoginResponse(session.getToken(), resolveWorkspaceId(loginUser, req));
+        var session = getOrCreateSession(user.getId(), clientIp);
+        log.info("Usename/Password login successful: user={}, ip={}", user.getUsername(), clientIp);
+        return buildLoginResponse(session.getToken(), resolveWorkspaceId(user, req));
     }
 
-    private Long resolveWorkspaceId(User loginUser, LoginRequest request) {
-        // choose one workspace id from user roles.
-        var userRoles = loginUser.getRoles();
-        Long workspaceId = request.getWorkspaceId();
-        if (workspaceId == null || !userRoles.hasWorkspaceRole(workspaceId)) {
-            workspaceId = userRoles.getAnyWorkspaceId();
+    private @Nullable Long resolveWorkspaceId(User loginUser, LoginRequest request) {
+        var workspaces = workspaceService.listSelectable(loginUser);
+        var requestedId = request.getWorkspaceId();
+
+        if (requestedId != null && workspaces.stream().anyMatch(workspace -> requestedId.equals(workspace.getId()))) {
+            return requestedId;
         }
 
-        // choose any workspace id for super admin.
-        if (workspaceId == null && SUPER_ADMIN.equals(userRoles.getGlobal())) {
-            var workspace = workspaceService.getOne(new QueryWrapper<Workspace>()
-                    .lambda()
-                    .eq(Workspace::getStatus, ENABLE)
-                    .last("limit 1"));
-            workspaceId = workspace != null ? workspace.getId() : null;
-        }
-        return workspaceId;
+        return workspaces.isEmpty() ? null : workspaces.getFirst().getId();
     }
 
     private Session getOrCreateSession(long userId, String ip) {

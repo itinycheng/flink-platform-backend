@@ -11,6 +11,7 @@ import com.flink.platform.web.annotation.RequirePermission;
 import com.flink.platform.web.annotation.WorkspaceOptional;
 import com.flink.platform.web.dto.ResultInfo;
 import com.flink.platform.web.dto.request.UserRequest;
+import com.flink.platform.web.service.UserProvisionService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,8 @@ public class UserController {
 
     private final UserService userService;
 
+    private final UserProvisionService userProvisionService;
+
     @RequirePermission(SYSTEM_MANAGE)
     @GetMapping(value = "/get/{userId}")
     public ResultInfo<User> get(@PathVariable Long userId) {
@@ -65,7 +68,8 @@ public class UserController {
         if (user.getRoles() == null) {
             user.setRoles(new UserRoles());
         }
-        userService.save(user);
+
+        userProvisionService.createUserAndPersonalWorkspace(user);
         return success(user.getId());
     }
 
@@ -131,7 +135,7 @@ public class UserController {
     @GetMapping(value = "/info")
     public ResultInfo<Map<String, Object>> info(@RequestAttribute(value = Constant.SESSION_USER) User loginUser) {
         var result = new HashMap<String, Object>();
-        result.put("roles", loginUser.getRoles() != null ? loginUser.getRoles() : new UserRoles());
+        result.put("roles", loginUser.getRoles());
         result.put("introduction", "A fixed user given by the backend");
         result.put("avatar", "https://wpimg.wallstcn.com/f778738c-e4f8-4870-b634-56703b4acafe.gif");
         result.put("name", loginUser.getUsername());

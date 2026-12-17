@@ -54,7 +54,7 @@ public class JobFlowRunner implements Job {
                 return;
             }
 
-            var userId = NumberUtil.toLong(dataMap.get(USER_ID));
+            var userId = NumberUtil.toLongOrNull(dataMap.get(USER_ID));
             var config = JsonUtil.toBean(dataMap.getString(CONFIG), ExecutionConfig.class);
             var scheduleTime = ObjectUtils.firstNonNull(
                             DateUtil.parseNullable(dataMap.getString(SCHEDULE_TIME)),
