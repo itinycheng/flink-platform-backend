@@ -32,6 +32,12 @@ management:
       exposure:
         include: '*'
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 worker:
   flowExecThreads: 500
   perFlowExecThreads: 5

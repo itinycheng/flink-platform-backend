@@ -92,3 +92,4 @@ docs/superpowers/*
 /qodana.yaml
 /.superpowers/
 /.worktrees/
+/tmp/

@@ -1,5 +1,20 @@
 # TODO
 
+## AI integration and AI-native capability boundary
+
+Track this as a long-term work item. The current first phase prepares the existing HTTP API and
+data-safety boundaries before any model or Agent runtime is added.
+
+See [the AI roadmap](docs/design/ai-roadmap.md) and [the architecture design](docs/design/ai-integration.md).
+
+- [ ] Phase 0 — API and data readiness
+- [ ] Phase 1 — AI context metadata
+- [ ] Phase 2 — Read-only AI tool usage
+- [ ] Phase 3 — Safe planning and controlled writes
+- [ ] Phase 4 — Execution control and administration
+- [ ] Phase 5 — External protocol adapters
+- [ ] Phase 6 — Embedded AI experience
+
 ## P1 · Scope `SUPER_ADMIN` to System Management
 
 Start immediately after the [multi-workspace rollout](docs/design/workspace-multi-space.md).

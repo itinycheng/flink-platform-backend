@@ -22,6 +22,15 @@ auth:
     scope: openid email profile
     username-claim: preferred_username  # Claim used as local username: "sub" (Google/Casdoor/Okta), "oid" (Entra ID), "preferred_username" (Keycloak)
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  packages-to-scan: com.flink.platform.web.controller
+
 spring:
   datasource:
     dynamic:
