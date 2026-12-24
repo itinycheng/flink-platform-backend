@@ -49,7 +49,8 @@ public class AppConfiguration implements WebMvcConfigurer {
             "/stats/**",
             "/audit-logs/**",
             "/quartz/**",
-            "/flink/**"
+            "/flink/**",
+            "/ai/**"
         };
 
         // must add loginInterceptor before permissionInterceptor.

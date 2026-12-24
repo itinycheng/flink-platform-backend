@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0",
+  "capabilities": [
+    {
+      "name": "ai.context",
+      "description": "Read the authenticated actor, accessible workspaces, and safe platform context.",
+      "method": "GET",
+      "path": "/ai/context",
+      "permission": null,
+      "workspaceRequired": false,
+      "accessMode": "READ_ONLY",
+      "risk": "LOW",
+      "enabled": true
+    },
+    {
+      "name": "ai.capabilities",
+      "description": "List the AI capabilities enabled for the authenticated actor and workspace.",
+      "method": "GET",
+      "path": "/ai/capabilities",
+      "permission": null,
+      "workspaceRequired": false,
+      "accessMode": "READ_ONLY",
+      "risk": "LOW",
+      "enabled": true
+    },
+    {
+      "name": "workspace.list",
+      "description": "List workspaces accessible to the authenticated actor.",
+      "method": "GET",
+      "path": "/workspace/list",
+      "permission": null,
+      "workspaceRequired": false,
+      "accessMode": "READ_ONLY",
+      "risk": "LOW",
+      "enabled": true
+    },
+    {
+      "name": "workflow.list",
+      "description": "List workflows in the selected workspace.",
+      "method": "GET",
+      "path": "/jobFlow/page",
+      "permission": "TASK_VIEW",
+      "workspaceRequired": true,
+      "accessMode": "READ_ONLY",
+      "risk": "MEDIUM",
+      "enabled": false,
+      "disabledReason": "The current response includes workflow configuration and requires a safe projection."
+    },
+    {
+      "name": "flowRun.list",
+      "description": "List workflow runs in the selected workspace.",
+      "method": "GET",
+      "path": "/jobFlowRun/page",
+      "permission": "TASK_VIEW",
+      "workspaceRequired": true,
+      "accessMode": "READ_ONLY",
+      "risk": "MEDIUM",
+      "enabled": false,
+      "disabledReason": "The current response includes persisted execution configuration and requires a safe projection."
+    }
+  ]
+}
