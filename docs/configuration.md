@@ -75,8 +75,8 @@ minimums and limits during startup.
 
 ## Job folder rollout
 
-Add the nullable folder columns while the old backend is running, then complete the
-tag-to-folder mapping before switching to the new backend. For each existing flow,
+Add both `folder_id` columns with `NOT NULL DEFAULT 0` while the old backend is running. Complete
+the tag-to-folder mapping before switching to the new backend. For each existing flow,
 including soft-deleted flows, parse `t_job_flow.tags` as JSON and match tag codes
 exactly to `JOB_FLOW` tags in `t_tag` in the same workspace. Review the resulting
 flow-to-tag mapping. Choose one tag explicitly for flows with multiple tags, and
@@ -92,13 +92,15 @@ Use `GET /job-folders/children` to list the root and
 `GET /job-folders/{folderId}/children` to list a specific folder. The backend
 stores the root as `0`. Copies inherit the source workflow's folder.
 New runs use the folder captured when the trigger builds the run candidate,
-including retries of the same candidate. After old instances are drained, backfill
-and verify any last null definition rows. Assign historical runs the migrated folder
-of their flow, resolve any orphan runs, then change both folder columns to `NOT NULL`.
+including retries of the same candidate. After old instances are drained, reconcile rows they wrote
+with the root default. Assign historical runs to their known folders, or use the flow's current
+folder where that mapping is approved. Review orphan runs and remove the default from both columns
+after verifying the backfill and the new writers.
 
 Schedule the `t_job_flow_run.flow_id` change from `INT` to `BIGINT` independently.
 MySQL 8.0 copies the table and blocks writes during the direct change. Use a maintenance
-window or an online schema change process. See [migration.sql](sql/migration.sql).
+window or an online schema change process. See
+[the upgrade runbook](upgrades/from-common-20261030-01.md#1-apply-compatible-schema-changes).
 
 ## Storage
 

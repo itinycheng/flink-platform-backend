@@ -18,7 +18,7 @@ are Phase 2 and can ship after Personal and the React workspace URLs.
 ## Data and account lifecycle
 
 Keep the existing `t_workspace` table and ID sequence. The
-[Personal migration block](../sql/migration.sql#L260) adds two columns.
+[Personal migration block](../upgrades/from-common-20261030-01.md#1-apply-compatible-schema-changes) adds two columns.
 
 | Column | Contract |
 | --- | --- |
@@ -82,7 +82,8 @@ finds a gap, review a focused boundary fix while preserving the existing Vue flo
 
 ## Separate work
 
-The [audit migration](../sql/migration.sql#L235) is a separate review and deployment. Audit queries
+The [audit migration](../upgrades/from-common-20261030-01.md#2-backfill-and-reconcile-existing-data)
+is a separate review and deployment. Audit queries
 use its typed workspace column. The separate audit migration backfills usable historical
 Workspace IDs from snapshots. Rows that remain null stay outside workspace-scoped audit results.
 

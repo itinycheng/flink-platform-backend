@@ -24,7 +24,7 @@ checkpoints. Public activation follows the release checks.
 
 ## Keep the backend diff focused
 
-- The [Workspace migration block](../sql/migration.sql#L260) is already drafted. It adds
+- The [Workspace migration block](../upgrades/from-common-20261030-01.md#1-apply-compatible-schema-changes) adds
   `type` and nullable signed BIGINT `owner_id`, with uniqueness on `owner_id`. Verify
   user IDs fit the column and the existing Workspace IDs fit the legacy clients' numeric
   range. The application validates that Personal has an owner and Shared has a null owner.
