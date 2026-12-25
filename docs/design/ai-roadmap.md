@@ -12,9 +12,10 @@ Prepare the platform so an internal AI assistant and authorized external AI clie
 project context and operate the platform through the existing HTTP API, permission system,
 workspace boundary, transactions, and audit trail.
 
-The long-term objective is AI-native operation. The immediate objective is a safe, documented,
-machine-readable API surface. Model integration starts only after the API and data boundaries are
-ready.
+The immediate deliverable is an [external AI HTTP handoff](ai-integration.md#first-delivery-for-external-ai-clients).
+An existing AI client uses the deployment URL and an authenticated session to read live context,
+download the filtered contract from `/ai/openapi`, and call a documented read-only operation.
+Embedded AI and model integration are later work.
 
 ## Document map
 
@@ -25,7 +26,10 @@ ready.
 - [API readiness checklist](#phase-0--api-and-data-readiness) in this document tracks the first
   implementation slice before AI runtime code exists.
 - `tmp/openapi.json` is the local OpenAPI snapshot generated from a running development instance.
-- `tmp/ai-openapi.json` is the filtered AI contract generated from the capability allowlist.
+- `dist/flink-platform-api/` is the generated external handoff with the Skill, its references, and
+  the filtered AI OpenAPI contract.
+- `flink-platform-web/src/main/resources/ai/ai-openapi.json` is the reviewed contract bundled with
+  the application and served by `/ai/openapi`.
 - `flink-platform-web/src/main/resources/ai/capabilities.json` is the shared capability catalog
   used by the generator and the `/ai/capabilities` endpoint.
 - `scripts/gen_api_skill.py` generates the filtered AI contract and static skill from OpenAPI. It
@@ -205,9 +209,9 @@ deletion, purge, and arbitrary execution configuration remain disabled by defaul
 
 **Goal** Expose the same verified capabilities to external AI runtimes through a selected protocol.
 
-Possible adapters include authenticated REST and MCP. The adapter must use the existing capability
-catalog, authorization policy, confirmation state, redaction rules, and audit model. A protocol
-adapter cannot grant capabilities that the backend policy does not grant.
+The initial external handoff uses authenticated REST. Revisit protocol adapters such as MCP when
+an integration needs one. Any adapter must use the existing capability catalog, authorization
+policy, confirmation state, redaction rules, and audit model.
 
 ### Phase 6 — Embedded AI experience
 

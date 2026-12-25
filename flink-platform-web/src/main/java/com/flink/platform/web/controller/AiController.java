@@ -16,6 +16,11 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +35,10 @@ import static com.flink.platform.web.dto.ResultInfo.success;
 @SecurityRequirement(name = "X-Token")
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
 public class AiController {
+
+    private static final String OPENAPI_PATH = "/openapi";
+
+    private static final Resource OPENAPI_DOCUMENT = new ClassPathResource("ai/ai-openapi.json");
 
     private final AiCapabilityCatalog capabilityCatalog;
 
@@ -58,8 +67,23 @@ public class AiController {
                 effectiveWorkspaceId,
                 currentWorkspace,
                 accessibleWorkspaces,
-                capabilities);
+                capabilities,
+                "/ai" + OPENAPI_PATH);
         return success(response);
+    }
+
+    @WorkspaceOptional
+    @GetMapping(value = OPENAPI_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Download the filtered OpenAPI contract")
+    public ResponseEntity<Resource> openApi() {
+        if (!OPENAPI_DOCUMENT.isReadable()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(OPENAPI_DOCUMENT);
     }
 
     @WorkspaceOptional

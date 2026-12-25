@@ -93,3 +93,4 @@ docs/superpowers/*
 /.superpowers/
 /.worktrees/
 /tmp/
+/dist/flink-platform-api/

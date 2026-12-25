@@ -1,7 +1,7 @@
 # AI integration and AI-native capability boundary
 
-> **Status** Architecture design for the long-term AI work item. The read-only discovery endpoints
-> and filtered documentation pipeline are implemented in the preparation worktree. See
+> **Status** External HTTP integration comes first. The read-only discovery endpoints and filtered
+> documentation pipeline are implemented. See
 > [the roadmap](ai-roadmap.md) for phases and exit criteria.
 >
 > This design replaces the earlier `springdoc-api-skill.md` proposal. Springdoc and the
@@ -17,6 +17,41 @@ services used by the web UI.
 The design must preserve the existing REST API, workspace boundary, Quartz scheduling, flow-run
 state machine, worker execution, and gRPC contracts. AI access is an additional entry point into
 those capabilities.
+
+## First delivery for external AI clients
+
+Run `scripts/gen_ai_docs.sh` to generate `dist/flink-platform-api/`. When the exposed API or
+allowlist changes, review the filtered output and copy it into the application resources before
+packaging. Generate the packaged copy with the default relative server URL.
+
+```bash
+cp dist/flink-platform-api/ai-openapi.json flink-platform-web/src/main/resources/ai/ai-openapi.json
+```
+
+Configure the deployment URL and session token in the external client's HTTP tool or credential
+store. The generated `SKILL.md` and `references/` can accompany the handoff. To include a specific
+deployment URL in a separate handoff, generate that copy with `--base-url`.
+
+The client can start with these requests.
+
+```bash
+curl -fsS -H "X-Token: $PLATFORM_TOKEN" "$PLATFORM_BASE_URL/ai/context"
+curl -fsS -H "X-Token: $PLATFORM_TOKEN" "$PLATFORM_BASE_URL/ai/openapi"
+curl -fsS -H "X-Token: $PLATFORM_TOKEN" "$PLATFORM_BASE_URL/ai/capabilities"
+curl -fsS -H "X-Token: $PLATFORM_TOKEN" "$PLATFORM_BASE_URL/workspace/list"
+```
+
+Use `/ai/context` to discover workspaces and read `data.openApiPath`, which is relative to the
+deployment base URL. `/ai/openapi` returns the raw filtered OpenAPI JSON, even when Springdoc is
+disabled. It reads the contract bundled in the application and returns HTTP 404 if that resource
+is missing. Use `/ai/capabilities` to
+look up operations available to the caller. Pass `X-Workspace-Id` for workspace-scoped calls and
+check the `code` field on business responses before reading `data`.
+
+Existing HTTP permission and workspace checks govern business calls. The capability catalog
+controls discovery and documentation. Existing business auditing covers `@Auditable` operations.
+Client-specific authorization and AI attribution can be reviewed when an integration needs them.
+
 
 ## Current baseline
 
@@ -81,11 +116,9 @@ The path makes the audience and contract explicit. It gives the backend one plac
 client policy, redact context, attach AI audit fields, and expose versioned tool schemas. The
 adapter can translate a tool call into existing services without duplicating business logic.
 
-The first release should let the embedded assistant call the existing REST API over HTTP as well.
-This reuses the current request boundary without moving permission or audit behavior into every
-domain service. A future in-process adapter can be added if a concrete use case needs it, but it
-is not required by the initial design. External clients may use `/ai` or a protocol adapter such
-as MCP.
+External clients use `/ai` for discovery and the existing REST API for business operations. This
+reuses the current HTTP boundary for permission and audit behavior. An embedded assistant can
+share the HTTP contract in a later release.
 
 An alternative name such as `/mcp` would bind the product contract to one transport protocol.
 `/ai` describes the product boundary while allowing REST, MCP, or an internal invocation API to
@@ -494,7 +527,7 @@ avoid HTTP, but it must use the same schemas, authorization policy, and audit mo
 
 1. Whether AI credentials are backed by the existing token table, a separate client table, or an
    external identity provider.
-2. Whether the first external adapter is REST-only or includes MCP immediately.
+2. Which external integrations, if any, need a protocol adapter beyond the HTTP handoff.
 3. Whether existing audit tables can store AI actor and request metadata without a migration.
 4. Whether capability definitions live in Java records, annotated services, or a persisted catalog.
 5. Which write capability is valuable enough for the first confirmation flow.

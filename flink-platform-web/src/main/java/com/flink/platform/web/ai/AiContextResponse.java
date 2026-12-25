@@ -12,7 +12,8 @@ public record AiContextResponse(
         Long workspaceId,
         WorkspaceSummary currentWorkspace,
         List<WorkspaceSummary> accessibleWorkspaces,
-        List<String> availableCapabilities) {
+        List<String> availableCapabilities,
+        String openApiPath) {
 
     /** Safe workspace projection for AI context. */
     public record WorkspaceSummary(Long id, String name, WorkspaceType type) {}

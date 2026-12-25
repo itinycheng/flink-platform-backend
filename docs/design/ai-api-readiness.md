@@ -108,9 +108,16 @@ For each candidate endpoint, record:
 ### Package D — generated artifacts
 
 - Run `scripts/gen_ai_docs.sh --input http://localhost:9104/v3/api-docs` against a running dev or
-  Docker instance. It writes `tmp/openapi.json`, `tmp/ai-openapi.json`, and the generated skill under
-  `.claude/skills/flink-platform-api/`. Pass a local OpenAPI JSON file to `--input` for offline use.
+  Docker instance. It writes the full snapshot to `tmp/openapi.json` and the external package
+  to `dist/flink-platform-api/`. Pass a local OpenAPI JSON file to `--input` for offline use.
 - The filtered spec and skill include only enabled method and path pairs from `capabilities.json`.
+- `/ai/capabilities` lists operations available to the caller. Use the corresponding Skill
+  reference or `dist/flink-platform-api/ai-openapi.json` for the complete request and response
+  schemas.
+- Generate the filtered contract from the backend revision being deployed. Serve it through
+  authenticated `/ai/openapi`, discovered as `data.openApiPath` in `/ai/context`. Refresh
+  `flink-platform-web/src/main/resources/ai/ai-openapi.json` from the reviewed output when the
+  allowlist or an exposed API changes. Keep the packaged contract independent of the deployment URL.
 - A field named `config` can pass the schema check. Nested fields such as `config.password` still
   trigger the sensitive-field check. Review actual response content before enabling an operation.
 - Review schema changes for password, token, secret, command, SQL, and raw content fields.

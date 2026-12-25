@@ -4,11 +4,13 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import pathlib
 import re
 import urllib.error
 import urllib.request
 from collections import defaultdict, deque
+from urllib.parse import quote, urlsplit
 
 HTTP_METHODS = ("get", "post", "put", "delete", "patch")
 SENSITIVE_FIELD_PATTERNS = (
@@ -324,7 +326,9 @@ def capability_map(capabilities: list[dict]) -> dict[tuple[str, str], dict]:
     return {(item["path"], item["method"].lower()): item for item in capabilities}
 
 
-def write_skill(ai_spec: dict, capabilities: list[dict], skill_dir: pathlib.Path) -> None:
+def write_skill(
+    ai_spec: dict, capabilities: list[dict], skill_dir: pathlib.Path, ai_spec_path: pathlib.Path
+) -> None:
     schemas = ai_spec.get("components", {}).get("schemas", {})
     groups: dict[str, list[tuple[str, str, dict]]] = defaultdict(list)
     capability_by_operation = capability_map(capabilities)
@@ -349,6 +353,14 @@ def write_skill(ai_spec: dict, capabilities: list[dict], skill_dir: pathlib.Path
             body.extend(lines)
             group_schemas.update(refs)
 
+        pending = deque(group_schemas)
+        while pending:
+            nested: set[str] = set()
+            collect_refs(schemas.get(pending.popleft(), {}), nested)
+            new_schemas = (nested & schemas.keys()) - group_schemas
+            group_schemas.update(new_schemas)
+            pending.extend(new_schemas)
+
         body.extend(["## Schemas", ""])
         seen: set[str] = set()
         for name in sorted(group_schemas):
@@ -357,8 +369,23 @@ def write_skill(ai_spec: dict, capabilities: list[dict], skill_dir: pathlib.Path
             body.extend(fields or ["- (empty)"])
             body.append("")
         (refs_dir / f"{group}.md").write_text("\n".join(body).rstrip() + "\n", encoding="utf-8")
-        index_lines.append(f"- `references/{group}.md` — {len(endpoints)} 个接口")
+        index_lines.append(f"- [{group}](references/{quote(group)}.md) — {len(endpoints)} operations")
 
+    spec_link = quote(pathlib.Path(os.path.relpath(ai_spec_path, skill_dir)).as_posix())
+    base_url = ai_spec["servers"][0]["url"]
+    deployment = f"`{base_url}`" if base_url != "/" else "the deployment URL supplied by the operator"
+    context_example = ""
+    if ("/ai/context", "get") in capability_by_operation:
+        context_example = """
+Start with this request to discover the caller's workspaces.
+
+```bash
+curl -fsS -H "X-Token: $PLATFORM_TOKEN" "$PLATFORM_BASE_URL/ai/context"
+```
+
+Read `data.openApiPath` when present to download the filtered contract over HTTP with the same
+authentication. The contract is returned as raw OpenAPI JSON.
+"""
     skill = f"""---
 name: flink-platform-api
 description: 调用 flink-platform 后端 AI allowlist 中的 REST API 时使用。包含鉴权、workspace、能力风险、接口参数和响应 schema。
@@ -366,7 +393,7 @@ description: 调用 flink-platform 后端 AI allowlist 中的 REST API 时使用
 
 # flink-platform API
 
-- Base URL: `http://localhost:9104`
+- Base URL: {deployment}
 - Authentication: `X-Token`
 - Workspace header: `X-Workspace-Id` when the capability requires a workspace
 - Response envelope: `ResultInfo<T>` with `code`, `desc`, and `data`
@@ -374,9 +401,23 @@ description: 调用 flink-platform 后端 AI allowlist 中的 REST API 时使用
 - This skill contains only the server-approved AI capability allowlist.
 - Never use a capability to retrieve passwords, tokens, secrets, arbitrary commands, SQL, or raw logs.
 
+## How to call
+
+Set `PLATFORM_BASE_URL` to the deployment base URL without a trailing slash. Supply `X-Token`
+from the caller's authenticated session through the HTTP client's credential store or a local
+`PLATFORM_TOKEN` environment variable. Read the matching reference for the HTTP method, path,
+parameters, and response fields.
+For workspace-scoped operations, supply the selected workspace ID as `X-Workspace-Id`.
+Check the response `code` before reading `data`.
+
+Use `/ai/context` to discover workspaces and `/ai/capabilities` to discover available operations
+when those endpoints are listed below. Use the reference or AI OpenAPI for argument schemas.
+{context_example}
+
 ## AI OpenAPI
 
-The machine-readable filtered contract is `tmp/ai-openapi.json`.
+The machine-readable contract is [ai-openapi.json]({spec_link}). If it uses `/` as the server URL,
+configure the actual deployment base URL when importing the contract.
 
 ## Capability list
 
@@ -389,10 +430,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate the filtered AI OpenAPI and skill from Springdoc")
     parser.add_argument("--input", default="http://localhost:9104/v3/api-docs")
     parser.add_argument("--spec-out", default="tmp/openapi.json")
-    parser.add_argument("--ai-spec-out", default="tmp/ai-openapi.json")
+    parser.add_argument("--ai-spec-out", type=pathlib.Path, help="Override the filtered contract output path")
     parser.add_argument("--catalog", default="flink-platform-web/src/main/resources/ai/capabilities.json")
-    parser.add_argument("--skill-dir", default=".claude/skills/flink-platform-api")
+    parser.add_argument("--skill-dir", type=pathlib.Path, default=pathlib.Path("dist/flink-platform-api"))
+    parser.add_argument("--base-url", help="Deployment base URL to include in the external contract")
     args = parser.parse_args()
+
+    base_url = "/"
+    if args.base_url:
+        parsed = urlsplit(args.base_url)
+        if (
+            parsed.scheme not in ("http", "https")
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.query
+            or parsed.fragment
+        ):
+            parser.error("--base-url must be an HTTP(S) deployment URL without credentials, a query, or a fragment")
+        base_url = args.base_url.rstrip("/")
 
     try:
         spec = load_json(args.input)
@@ -403,19 +458,20 @@ def main() -> None:
         )
     catalog = load_json(args.catalog)
     ai_spec, capabilities = filter_spec(spec, catalog)
+    ai_spec["servers"] = [{"url": base_url}]
 
     spec_path = pathlib.Path(args.spec_out)
     spec_path.parent.mkdir(parents=True, exist_ok=True)
     spec_path.write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    ai_spec_path = pathlib.Path(args.ai_spec_out)
+    ai_spec_path = args.ai_spec_out or args.skill_dir / "ai-openapi.json"
     ai_spec_path.parent.mkdir(parents=True, exist_ok=True)
     ai_spec_path.write_text(json.dumps(ai_spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    write_skill(ai_spec, capabilities, pathlib.Path(args.skill_dir))
+    write_skill(ai_spec, capabilities, args.skill_dir, ai_spec_path)
     print(f"Wrote {spec_path} ({len(spec.get('paths', {}))} paths)")
     print(f"Wrote {ai_spec_path} ({len(ai_spec.get('paths', {}))} paths)")
-    print(f"Wrote {pathlib.Path(args.skill_dir) / 'SKILL.md'} ({len(capabilities)} capabilities)")
+    print(f"Wrote {args.skill_dir / 'SKILL.md'} ({len(capabilities)} capabilities)")
 
 
 if __name__ == "__main__":

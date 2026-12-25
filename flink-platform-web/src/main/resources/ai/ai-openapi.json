@@ -1,0 +1,328 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/ai/context": {
+      "get": {
+        "tags": [
+          "AI discovery"
+        ],
+        "summary": "Read safe project context for an AI client",
+        "operationId": "context",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultInfoAiContextResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "X-Token": []
+          }
+        ],
+        "x-ai-capability": "ai.context",
+        "x-ai-access-mode": "READ_ONLY",
+        "x-ai-risk": "LOW"
+      }
+    },
+    "/ai/capabilities": {
+      "get": {
+        "tags": [
+          "AI discovery"
+        ],
+        "summary": "List AI capabilities available to the authenticated actor",
+        "operationId": "capabilities",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultInfoAiCapabilitiesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "X-Token": []
+          }
+        ],
+        "x-ai-capability": "ai.capabilities",
+        "x-ai-access-mode": "READ_ONLY",
+        "x-ai-risk": "LOW"
+      }
+    },
+    "/workspace/list": {
+      "get": {
+        "tags": [
+          "workspace-controller"
+        ],
+        "operationId": "list_2",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultInfoListWorkspace"
+                }
+              }
+            }
+          }
+        },
+        "x-ai-capability": "workspace.list",
+        "x-ai-access-mode": "READ_ONLY",
+        "x-ai-risk": "LOW",
+        "security": [
+          {
+            "X-Token": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ResultInfoAiContextResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiContextResponse"
+          }
+        }
+      },
+      "ResultInfoAiCapabilitiesResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AiCapabilitiesResponse"
+          }
+        }
+      },
+      "ResultInfoListWorkspace": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Workspace"
+            }
+          }
+        }
+      },
+      "AiContextResponse": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currentWorkspace": {
+            "$ref": "#/components/schemas/WorkspaceSummary"
+          },
+          "accessibleWorkspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceSummary"
+            }
+          },
+          "availableCapabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "openApiPath": {
+            "type": "string"
+          }
+        }
+      },
+      "AiCapabilitiesResponse": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiCapabilityDefinition"
+            }
+          }
+        }
+      },
+      "Workspace": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "PERSONAL",
+              "SHARED"
+            ]
+          },
+          "ownerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "config": {
+            "$ref": "#/components/schemas/WorkspaceConfig"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ENABLE",
+              "DISABLE",
+              "DELETED"
+            ]
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updateTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WorkspaceSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "PERSONAL",
+              "SHARED"
+            ]
+          }
+        }
+      },
+      "AiCapabilityDefinition": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "workspaceRequired": {
+            "type": "boolean"
+          },
+          "accessMode": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "disabledReason": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkspaceConfig": {
+        "type": "object",
+        "properties": {
+          "workers": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "X-Token": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Token",
+        "description": "Authenticated platform session token."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "AI discovery",
+      "description": "Authenticated project context and capability metadata"
+    }
+  ]
+}
