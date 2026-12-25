@@ -6,6 +6,7 @@ import copy
 import json
 import pathlib
 import re
+import urllib.error
 import urllib.request
 from collections import defaultdict, deque
 
@@ -21,7 +22,6 @@ SENSITIVE_FIELD_PATTERNS = (
     re.compile(r"createsql", re.IGNORECASE),
     re.compile(r"(^|_)subject($|_)", re.IGNORECASE),
     re.compile(r"route.?url", re.IGNORECASE),
-    re.compile(r"(^|_)config($|_)", re.IGNORECASE),
     re.compile(r"(^|_)flow($|_)", re.IGNORECASE),
     re.compile(r"environment", re.IGNORECASE),
     re.compile(r"backinfo", re.IGNORECASE),
@@ -31,7 +31,7 @@ SENSITIVE_FIELD_PATTERNS = (
 
 def load_json(source: str) -> dict:
     if source.startswith(("http://", "https://")):
-        with urllib.request.urlopen(source) as response:
+        with urllib.request.urlopen(source, timeout=10) as response:
             return json.load(response)
     return json.loads(pathlib.Path(source).read_text(encoding="utf-8"))
 
@@ -394,7 +394,13 @@ def main() -> None:
     parser.add_argument("--skill-dir", default=".claude/skills/flink-platform-api")
     args = parser.parse_args()
 
-    spec = load_json(args.input)
+    try:
+        spec = load_json(args.input)
+    except (TimeoutError, urllib.error.URLError) as exc:
+        parser.error(
+            f"cannot load OpenAPI from {args.input}: {exc}. "
+            "Start the backend on port 9104 or pass a fresh OpenAPI JSON file with --input."
+        )
     catalog = load_json(args.catalog)
     ai_spec, capabilities = filter_spec(spec, catalog)
 

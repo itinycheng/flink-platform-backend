@@ -261,7 +261,11 @@ workspace authorization.
 - AI credential storage and rotation model
 - whether the first external adapter is REST-only or includes MCP
 - provider selection and data-retention policy
-- whether an audit schema migration is required
+- When integrating the first AI client that calls business APIs, review how audit logs distinguish
+  human and AI requests, identify the initiating user and calling client from trusted request
+  identity, and whether this requires a schema migration.
+- Before exposing Job or Run data to AI, review secrets embedded in job definitions and their
+  copies in run snapshots, logs, and audit records. Define which fields the client may read.
 - whether capability metadata is maintained in Java, annotations, generated files, or a persisted
   catalog
 - whether any high-risk operation can be safely exposed to AI

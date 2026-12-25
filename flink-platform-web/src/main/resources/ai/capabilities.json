@@ -25,7 +25,7 @@
     },
     {
       "name": "workspace.list",
-      "description": "List workspaces accessible to the authenticated actor.",
+      "description": "List workspaces accessible to the authenticated actor, including configured worker IDs. Use /ai/context for workspace summaries.",
       "method": "GET",
       "path": "/workspace/list",
       "permission": null,

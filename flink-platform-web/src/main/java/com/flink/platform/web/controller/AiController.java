@@ -6,6 +6,7 @@ import com.flink.platform.dao.entity.Workspace;
 import com.flink.platform.dao.service.WorkspaceService;
 import com.flink.platform.web.ai.AiCapabilitiesResponse;
 import com.flink.platform.web.ai.AiCapabilityCatalog;
+import com.flink.platform.web.ai.AiCapabilityDefinition;
 import com.flink.platform.web.ai.AiContextResponse;
 import com.flink.platform.web.annotation.WorkspaceOptional;
 import com.flink.platform.web.common.RequestContext;
@@ -48,7 +49,7 @@ public class AiController {
                 .orElse(null);
         var effectiveWorkspaceId = currentWorkspace != null ? currentWorkspace.id() : null;
         var capabilities = capabilityCatalog.availableFor(loginUser, effectiveWorkspaceId).stream()
-                .map(definition -> definition.getName())
+                .map(AiCapabilityDefinition::getName)
                 .toList();
         var response = new AiContextResponse(
                 capabilityCatalog.schemaVersion(),

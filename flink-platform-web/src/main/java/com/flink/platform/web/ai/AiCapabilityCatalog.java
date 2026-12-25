@@ -1,14 +1,11 @@
 package com.flink.platform.web.ai;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flink.platform.common.enums.Permission;
+import com.flink.platform.common.util.JsonUtil;
 import com.flink.platform.dao.entity.User;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 
@@ -20,13 +17,9 @@ public class AiCapabilityCatalog {
 
     private static final String CATALOG_PATH = "ai/capabilities.json";
 
-    private final ObjectMapper objectMapper;
-
     private final Catalog catalog;
 
-    @Autowired
-    public AiCapabilityCatalog(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
+    public AiCapabilityCatalog() {
         this.catalog = loadCatalog();
     }
 
@@ -53,9 +46,11 @@ public class AiCapabilityCatalog {
         if (user.getRoles().hasGlobalPermission(permission)) {
             return true;
         }
+
         if (workspaceId != null) {
             return user.getRoles().hasWorkspacePermission(workspaceId, permission);
         }
+
         return capability.isWorkspaceRequired()
                 && user.getRoles().getWorkspaces().keySet().stream()
                         .anyMatch(id -> user.getRoles().hasWorkspacePermission(id, permission));
@@ -63,8 +58,8 @@ public class AiCapabilityCatalog {
 
     private Catalog loadCatalog() {
         try (var input = new ClassPathResource(CATALOG_PATH).getInputStream()) {
-            return objectMapper.readValue(input, new TypeReference<>() {});
-        } catch (IOException e) {
+            return JsonUtil.toBean(input, Catalog.class);
+        } catch (Exception e) {
             throw new IllegalStateException("Unable to load AI capability catalog: " + CATALOG_PATH, e);
         }
     }

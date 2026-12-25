@@ -54,7 +54,7 @@ The table describes the first review classification. It is not an authorization 
 
 | Endpoint group | Existing permission | Workspace | Future AI status | Main reason |
 | --- | --- | --- | --- | --- |
-| `/workspace/list` | workspace-specific or login context | Optional or selected | Candidate read | Returns selectable workspace metadata. Recheck personal/shared visibility |
+| `/workspace/list` | Authenticated session | Optional | Enabled for reads | Returns selectable workspace records, including configured Worker IDs. Use `/ai/context` for summaries |
 | `/jobFlow/page` | `TASK_VIEW` | Required | Candidate read after projection review | Workflow summary can be useful, but joined details may include executable fields |
 | `/jobFlow/get/{id}` | `TASK_VIEW` | Required | Candidate read after projection review | Full `JobFlow` includes DAG and configuration |
 | `/jobInfo/page` | `TASK_VIEW` | Required | Candidate read after projection review | `JobDetails` inherits `JobInfo` and can include job configuration |
@@ -107,12 +107,13 @@ For each candidate endpoint, record:
 
 ### Package D — generated artifacts
 
-- From the repository root, run `scripts/gen_api_skill.py` against a running dev or Docker profile
-  to generate the local snapshot at `tmp/openapi.json`.
-- Generate `tmp/ai-openapi.json` from the enabled capability allowlist.
+- Run `scripts/gen_ai_docs.sh --input http://localhost:9104/v3/api-docs` against a running dev or
+  Docker instance. It writes `tmp/openapi.json`, `tmp/ai-openapi.json`, and the generated skill under
+  `.claude/skills/flink-platform-api/`. Pass a local OpenAPI JSON file to `--input` for offline use.
+- The filtered spec and skill include only enabled method and path pairs from `capabilities.json`.
+- A field named `config` can pass the schema check. Nested fields such as `config.password` still
+  trigger the sensitive-field check. Review actual response content before enabling an operation.
 - Review schema changes for password, token, secret, command, SQL, and raw content fields.
-- Keep `scripts/gen_api_skill.py` as a documentation generator only.
-- Use `scripts/gen_ai_docs.sh` as the shell entry point when a Python command is inconvenient.
 - Decide whether reviewed OpenAPI snapshots are versioned or published from CI.
 - Do not treat `.claude` skill output as an authorization or security boundary.
 
