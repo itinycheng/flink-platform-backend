@@ -69,7 +69,7 @@
 		<springdoc.version>3.1.1</springdoc.version>
 		<checkstyle.version>14.4.0</checkstyle.version>
 		<error-prone.version>2.53.0</error-prone.version>
-		<nullaway.version>0.13.8</nullaway.version>
+		<nullaway.version>0.14.4</nullaway.version>
 		<maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
 		<palantir-java-format.version>2.83.0</palantir-java-format.version>
 		<spotless-maven-plugin.version>3.9.0</spotless-maven-plugin.version>
